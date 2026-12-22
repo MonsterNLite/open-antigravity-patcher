@@ -62,7 +62,10 @@ class DesktopTests(unittest.TestCase):
         for path in (self.app, self.launcher, self.asar, self.asar.parent,
                      self.server.parent, self.server):
             with self.subTest(path=path):
-                self.assertEqual(cli.resolve_installation(f'"{path}"'), ("", str(self.server), ""))
+                ide, service, agy = cli.resolve_installation(f'"{path}"')
+                self.assertEqual((ide, agy), ("", ""))
+                # Default macOS volumes may return Resources for a directory named resources.
+                self.assertTrue(self.server.samefile(service), (self.server, service))
         self.assertEqual(discovery.get_antigravity_version(self.server), "2.42.0")
 
     def test_launcher_requires_its_own_service(self):

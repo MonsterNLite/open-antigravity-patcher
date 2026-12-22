@@ -51,7 +51,8 @@ def verify_cli(binary, version):
 
 
 def verify_payload(folder, binary):
-    matches = list(folder.rglob(binary.name))
+    # /usr/share/doc/open-ag-patcher is a directory with the same name as the CLI.
+    matches = [p for p in folder.rglob(binary.name) if p.is_file() and not p.is_symlink()]
     if len(matches) != 1 or matches[0].read_bytes() != binary.read_bytes():
         raise ValueError(f"Incorrect installer payload in {folder}")
     if not os.access(matches[0], os.X_OK):

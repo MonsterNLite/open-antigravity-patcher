@@ -40,6 +40,19 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(version.count("(7, 12, 343, 0)"), 2)
         self.assertEqual(version.count("'7.12.343'"), 2)
 
+    def test_installer_doc_directory_is_not_a_second_executable(self):
+        program = self.root / build.CLI
+        installed = self.root / "payload/usr/bin"
+        installed.mkdir(parents=True)
+        (self.root / "payload/usr/share/doc" / build.CLI).mkdir(parents=True)
+        program.write_bytes(b"program")
+        program.chmod(0o755)
+        shutil.copy2(program, installed / build.CLI)
+        build.verify_payload(self.root / "payload", program)
+        (installed / build.CLI).write_bytes(b"damaged")
+        with self.assertRaises(ValueError):
+            build.verify_payload(self.root / "payload", program)
+
     def test_existing_release_and_retry_preserve_bytes(self):
         original = "a" * 64
         files = {api.PACKAGES[0]: original, api.CHECKSUMS: "b" * 64}

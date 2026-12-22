@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="Open AG Patcher" Language="1033"
+           Version="$(var.Version)" Manufacturer="MonsterNLite"
+           UpgradeCode="6EFC23FA-AF39-497C-B044-7786035B1DA5">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" Platform="x64" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Open AG Patcher is installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="Patcher.ico" SourceFile="source\icon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="Patcher.ico" />
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramMenuFolder" />
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLDIR" Name="Open AG Patcher">
+          <Component Id="Program" Guid="CEC8ACAE-977C-429F-B605-753C36B6348F" Win64="yes">
+            <File Id="App" Source="dist\Open_AG_Patcher_Windows.exe" KeyPath="yes">
+              <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="Open AG Patcher"
+                        Advertise="yes" WorkingDirectory="INSTALLDIR" Icon="Patcher.ico" />
+            </File>
+          </Component>
+          <Component Id="License" Guid="101B3A2D-1322-4DBD-A94F-5002973791C8" Win64="yes">
+            <File Id="LicenseFile" Source="LICENSE" KeyPath="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+    </Directory>
+    <Feature Id="Main" Title="Open AG Patcher" Level="1">
+      <ComponentRef Id="Program" />
+      <ComponentRef Id="License" />
+    </Feature>
+  </Product>
+</Wix>

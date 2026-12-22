@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="109" height="40" viewBox="0 -2 109 40" role="img" aria-label="GPL-3.0">
+  <title>GPL-3.0</title>
+  <rect width="109" height="36" rx="8" fill="#354766"/>
+  <path transform="translate(12 3)" d="M10 6v17M4 23h12M2 10l8-3 8 3M4 10l-3 7h6ZM16 10l-3 7h6Z" fill="none" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="70.5" y="23" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-weight="600" font-size="15" fill="white">GPL-3.0</text>
+</svg>

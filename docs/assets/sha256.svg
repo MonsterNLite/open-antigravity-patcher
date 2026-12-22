@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="116" height="40" viewBox="0 -2 116 40" role="img" aria-label="SHA-256">
+  <title>SHA-256</title>
+  <rect width="116" height="36" rx="8" fill="#354766"/>
+  <path transform="translate(12 3)" d="M10 5l8 3v6q-1 6-8 10-7-4-8-10V8Z M6.5 14l2.5 2.5 4.5-5" fill="none" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="74" y="23" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-weight="600" font-size="15" fill="white">SHA-256</text>
+</svg>

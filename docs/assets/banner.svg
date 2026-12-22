@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 248" width="1200" height="248" role="img" aria-labelledby="title desc">
+  <title id="title">Open AG Patcher</title>
+  <desc id="desc">Antigravity App, IDE, CLI and VS Code</desc>
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".4">
+      <stop stop-color="#09152d"/><stop offset=".65" stop-color="#102245"/><stop offset="1" stop-color="#0b1433"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#4976dd" stop-opacity=".52"/><stop offset="1" stop-color="#4764ce" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="prism" x1="0" y1=".1" x2=".75" y2="1">
+      <stop stop-color="#f4fffc"/><stop offset=".46" stop-color="#62e9dc"/><stop offset="1" stop-color="#5088fd"/>
+    </linearGradient>
+    <linearGradient id="arc" x1=".1" y1="0" x2=".9" y2=".4">
+      <stop stop-color="#4c91fa" stop-opacity="0"/><stop offset=".54" stop-color="#659ffa"/>
+      <stop offset="1" stop-color="#7ef6d6"/>
+    </linearGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#88b4f3" opacity=".25"/>
+    </pattern>
+    <clipPath id="card"><rect width="1200" height="248" rx="24"/></clipPath>
+    <path id="flare" d="M0 -10 Q1 -1 10 0 Q1 1 0 10 Q-1 1 -10 0 Q-1 -1 0 -10" fill="#b3fff0"/>
+  </defs>
+  <g clip-path="url(#card)">
+    <rect width="1200" height="248" fill="url(#sky)"/>
+    <ellipse cx="925" cy="128" rx="375" ry="228" fill="url(#halo)"/>
+    <path d="M590 0H1200V248H675Z" fill="url(#dots)"/>
+    <g fill="none" stroke="#80a8ff" stroke-width="1.3" opacity=".21" transform="rotate(-21 930 124)">
+      <ellipse cx="930" cy="124" rx="358" ry="176"/>
+      <ellipse cx="930" cy="124" rx="288" ry="135"/>
+      <ellipse cx="930" cy="124" rx="225" ry="104"/>
+      <ellipse cx="930" cy="124" rx="135" ry="120" stroke-dasharray="4 8"/>
+    </g>
+    <g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+      <path d="m62 46 10 8-10 8m13 0h12" fill="none" stroke="#72eed4" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="104" y="62" font-size="21" font-weight="600" letter-spacing="4.5" fill="#8beede">ANTIGRAVITY</text>
+      <text x="56" y="146" font-size="80" font-weight="700" letter-spacing="-3.5" fill="#f4f8ff">Open AG Patcher</text>
+      <g font-size="22" font-weight="500" letter-spacing="1.4" fill="#c5d5ef">
+        <text x="61" y="202">App</text><text x="157" y="202">IDE</text>
+        <text x="246" y="202">CLI</text><text x="334" y="202">VS Code</text>
+      </g>
+      <g fill="#65d5d5"><circle cx="132" cy="194" r="3"/><circle cx="221" cy="194" r="3"/><circle cx="308" cy="194" r="3"/></g>
+    </g>
+    <g transform="translate(930,124) rotate(-21)">
+      <ellipse fill="none" stroke="url(#arc)" stroke-width="2.8" rx="174" ry="64"/>
+      <circle cx="174" r="6" fill="#aaffec"/>
+      <circle cx="-160" cy="25" r="4" fill="#8ebcff"/>
+    </g>
+    <path d="M930 36 1008 192 964 180 930 109 896 180 852 192Z" fill="url(#prism)"/>
+    <path d="M930 36 930 109 896 180 852 192Z" fill="#c8fbf5" opacity=".66"/>
+    <path d="m930 147 18 38-18 20-18-20Z" fill="#91ffdd"/>
+    <path d="M782 202C816 257 1050 152 1083 87" fill="none" stroke="url(#arc)" stroke-width="3.5" stroke-linecap="round"/>
+    <g xmlns:xlink="http://www.w3.org/1999/xlink">
+      <use xlink:href="#flare" x="746" y="85"/><use xlink:href="#flare" x="1100" y="172"/>
+      <use xlink:href="#flare" x="1015" y="47"/>
+    </g>
+  </g>
+</svg>

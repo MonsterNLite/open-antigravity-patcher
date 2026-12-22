@@ -9,6 +9,7 @@ import filecmp
 from packaging.version import Version
 from enum import Enum
 
+from patcher.i18n import tr
 from patcher.constants import COLOR_CYAN, MIN_ANTIGRAVITY_VERSION
 from patcher.manager.discovery import find_asar_relative_to_manager, read_package_json_from_asar
 from patcher.utils.console import (
@@ -58,9 +59,9 @@ class Gate:
             return ("patched", m.start() + self.offset)
         m = self.sig.search(data)
         if not m:
-            raise LookupError("gate signature not found (unsupported version?)")
+            raise LookupError(tr("pattern.missing"))
         if self.sig.search(data, m.end()):
-            raise LookupError("gate signature is not unique — refusing to guess")
+            raise LookupError(tr("pattern.ambiguous"))
         return ("unpatched", m.start() + self.offset)
 
     def resolve(self, data):
@@ -87,7 +88,7 @@ class MultiGate:
                 return g.resolve(data)
             except LookupError as e:
                 err = e
-        raise err or LookupError("no gate signature matched")
+        raise err or LookupError(tr("pattern.none"))
 
 
 # language_server.exe / language_server (Go binary) auth validator gate:
@@ -235,9 +236,9 @@ def _make_backup(path):
     if os.path.exists(bak):
         if filecmp.cmp(path, bak, shallow=False):
             return
-        info(f"备份已过期（应用已更新） —— 正在刷新 {os.path.basename(path)}{BAK_EXT}")
+        info(tr("backup.refresh", os.path.basename(path), BAK_EXT))
     else:
-        info(f"正在创建备份 -> {os.path.basename(path)}{BAK_EXT}")
+        info(tr("backup.create", os.path.basename(path), BAK_EXT))
     if sys.platform == "darwin":
         # .app 包内的文件常带有 uchg 标志：若未先执行 chflags，
         # 即使是 root 在 copy2 时也会收到 Errno 1 Operation not permitted。
@@ -254,13 +255,13 @@ def _make_backup(path):
             and e.errno in (errno.EPERM, errno.EACCES)
         )
         if need_retry:
-            warn("备份被 macOS 文件标志阻止，正在移除标志后重试……")
+            warn(tr("backup.flags"))
             ensure_macos_writable(path)
             shutil.copy2(path, bak)
         else:
             raise
     fix_posix_permissions(bak)
-    ok(f"备份：{os.path.basename(bak)} ({format_bytes(file_size(bak))})")
+    ok(tr("backup.info", os.path.basename(bak), format_bytes(file_size(bak))))
 
 
 def do_patch_manager(path):
@@ -271,20 +272,20 @@ def do_patch_manager(path):
         offer_download_and_block("Antigravity App", target_type="manager")
         return
 
-    info(f"目标：{color(path, COLOR_CYAN)}")
-    hint(f"大小：{color(format_bytes(file_size(path)), COLOR_CYAN)}")
+    info(tr("file.target", color(path, COLOR_CYAN)))
+    hint(tr("file.size", color(format_bytes(file_size(path)), COLOR_CYAN)))
 
     # 未识别的新版不能触发写锁测试、关闭应用或覆盖原有备份。
     status, _ = get_status(path)
     if status == "unreadable":
-        err("无法读取 Antigravity 服务程序，请检查文件权限。")
+        err(tr("app.unreadable"))
         return
     if status == "patched":
-        hint("Antigravity App 已打过补丁，已跳过重复写入。")
+        hint(tr("app.already"))
         return
     if status != "unpatched":
-        err("当前补丁不支持此 Antigravity 构建。未修改程序或备份。")
-        hint("可使用 --check 查看桌面版版本和文件信息。")
+        err(tr("app.unsupported"))
+        hint(tr("app.inspect"))
         return
 
     hash_before = file_hash(path)
@@ -294,18 +295,18 @@ def do_patch_manager(path):
     if asar_path:
         ver_status, ver_str = check_antigravity_version(asar_path)
         if ver_status == VersionStatus.TOO_OLD:
-            err(f"不支持的版本：{ver_str}")
-            err(f"最低要求版本：{MIN_ANTIGRAVITY_VERSION}")
-            hint("请更新 Antigravity 后重试。")
-            if not confirmed("仍要继续吗？"):
+            err(tr("version.unsupported", ver_str))
+            err(tr("version.minimum", MIN_ANTIGRAVITY_VERSION))
+            hint(tr("app.update"))
+            if not confirmed(tr("confirm.continue")):
                 return
         elif ver_status == VersionStatus.NOT_FOUND:
-            warn("无法检测 Antigravity 版本（ASAR 中未找到 package.json）。")
-            if not confirmed("是否跳过版本检查继续？"):
+            warn(tr("app.no_version"))
+            if not confirmed(tr("version.skip")):
                 return
         elif ver_status == VersionStatus.PARSE_ERROR:
-            warn(f"无法解析版本号：{ver_str}")
-            if not confirmed("仍要继续吗？"):
+            warn(tr("version.invalid", ver_str))
+            if not confirmed(tr("confirm.continue")):
                 return
     print()
 
@@ -314,13 +315,13 @@ def do_patch_manager(path):
     for attempt in range(2):
         if is_locked(path):
             if attempt == 0:
-                warn("程序被占用（Antigravity Manager 正在运行）。")
-                if confirmed("是否自动关闭正在运行的 Antigravity 进程并重试？"):
+                warn(tr("app.locked"))
+                if confirmed(tr("app.terminate")):
                     terminate_processes(["Antigravity", "Antigravity IDE", "antigravity", "antigravity-ide", "language_server"])
                     import time
                     time.sleep(1.5)
                     continue
-            err("文件被占用 —— 请先关闭该应用。")
+            err(tr("app.close"))
             return
 
         matched_gate = None
@@ -333,23 +334,23 @@ def do_patch_manager(path):
                     handle_patch_failure()
                     return
                 if kind == "patched":
-                    warn("检查期间文件状态发生变化，已取消操作并保留备份。")
+                    warn(tr("app.changed"))
                     return
         except OSError as e:
-            err(f"读取出错：{e}")
+            err(tr("read.error", e))
             return
 
         try:
             _make_backup(path)
         except (PermissionError, OSError) as e:
-            err(f"备份出错：{e}")
+            err(tr("backup.error", e))
             if sys.platform == "darwin":
-                hint("macOS 阻止了对 Antigravity.app 内部的写入（Errno 1 Operation not permitted）。")
-                hint("请关闭 Antigravity，然后用 sudo 重新运行补丁工具：")
-                hint("  sudo python main.py   （或 sudo ./Open_AG_Patcher）")
-                hint("如果仍然失败：ls -lO 显示 'uchg' 标志 -> 补丁工具已尝试执行 'chflags nouchg'。")
+                hint(tr("app.denied"))
+                hint(tr("mac.restart"))
+                hint("  " + tr("mac.command"))
+                hint(tr("mac.immutable"))
             else:
-                hint("没有写入权限 —— 请以管理员/root 身份重新运行，并先关闭 Antigravity。")
+                hint(tr("permission.required"))
             handle_patch_failure()
             return
 
@@ -385,35 +386,35 @@ def do_patch_manager(path):
         except PermissionError as e:
             if attempt == 0:
                 if sys.platform == "darwin":
-                    warn(f"macOS 阻止了写入（文件标志/所有者）：{e}")
+                    warn(tr("mac.owner", e))
                     ensure_macos_writable(path)
                     import time
                     time.sleep(0.5)
                     continue
-                warn(f"权限不足（文件被占用）：{e}")
-                if confirmed("是否自动关闭正在运行的进程并重试？"):
+                warn(tr("file.busy", e))
+                if confirmed(tr("file.terminate")):
                     terminate_processes(["Antigravity", "Antigravity IDE", "antigravity", "antigravity-ide", "language_server"])
                     import time
                     time.sleep(1.5)
                     continue
-            err(f"写入出错（权限不足）：{e}")
+            err(tr("write.denied", e))
             if sys.platform == "darwin":
-                hint("请关闭 Antigravity，并用 sudo 重新运行：sudo python main.py")
+                hint(tr("mac.rerun"))
             handle_patch_failure()
             return
         except OSError as e:
             # 以防出现不属于 PermissionError 的 EPERM —— 同样给出 sudo/标志相关提示
             if e.errno in (errno.EPERM, errno.EACCES) and attempt == 0 and sys.platform == "darwin":
-                warn(f"macOS 阻止了写入（文件标志/所有者）：{e}")
+                warn(tr("mac.owner", e))
                 ensure_macos_writable(path)
                 import time
                 time.sleep(0.5)
                 continue
-            err(f"写入出错：{e}")
+            err(tr("write.error", e))
             handle_patch_failure()
             return
         except Exception as e:
-            err(f"写入出错：{e}")
+            err(tr("write.error", e))
             handle_patch_failure()
             return
 
@@ -425,30 +426,30 @@ def do_patch_manager(path):
     resign_macos_bundle(path)
     resign_macos_binary(path)
     print()
-    step("Patch manager binary", True, matched_gate.desc)
+    step(tr("app.patch"), True, matched_gate.desc)
     print()
     panel_rows = [
-        ("Target", os.path.basename(path)),
-        ("Gate", f"{matched_gate.desc} @ 0x{off:x}"),
+        (tr("panel.target"), os.path.basename(path)),
+        (tr("panel.rule"), f"{matched_gate.desc} @ 0x{off:x}"),
     ]
     if hash_before and hash_after:
-        panel_rows.append(("Before", f"{hash_before[:8]}...{hash_before[56:]}"))
-        panel_rows.append(("After", f"{hash_after[:8]}...{hash_after[56:]}"))
-    print_panel("PATCH COMPLETE", panel_rows)
-    hint("请重启 Antigravity/Antigravity IDE 使改动生效。")
+        panel_rows.append((tr("panel.before"), f"{hash_before[:8]}...{hash_before[56:]}"))
+        panel_rows.append((tr("panel.after"), f"{hash_after[:8]}...{hash_after[56:]}"))
+    print_panel(tr("patch.done"), panel_rows)
+    hint(tr("app.restart"))
 
 
 def _restore_problem(path, bak):
     """检查旧备份能否用于当前安装，失败时保留两个文件。"""
     if os.path.islink(path) or os.path.islink(bak) or not os.path.isfile(bak):
-        return "只能还原普通文件，不接受符号链接或目录。"
+        return tr("restore.regular")
 
     status, gate = get_status(path)
     if status != "patched":
-        return "当前文件未确认为已打补丁，备份可能来自更新前的版本。"
+        return tr("restore.wrong_state")
     original, original_gate = get_status(bak)
     if original != "unpatched" or original_gate is not gate:
-        return "无法确认备份是当前程序的原始文件。"
+        return tr("restore.unverified")
 
     # macOS 的重新签名还会改变签名区，不能要求签名区逐字节一致。
     if sys.platform == "darwin":
@@ -456,19 +457,19 @@ def _restore_problem(path, bak):
     try:
         with _mapped(path) as current, _mapped(bak) as saved:
             if len(current) != len(saved):
-                return "备份大小与当前程序不符。"
+                return tr("restore.size")
             _, start = gate.find(current)
             _, saved_start = gate.find(saved)
             if start != saved_start:
-                return "备份与当前构建不匹配。"
+                return tr("restore.mismatch")
             # 分块比较补丁范围之外的全部字节，避免恢复同大小的旧构建。
             for left, right in ((0, start), (start + len(gate.fix), len(current))):
                 for pos in range(left, right, 1024 * 1024):
                     end = min(pos + 1024 * 1024, right)
                     if current[pos:end] != saved[pos:end]:
-                        return "备份与当前构建不匹配。"
+                        return tr("restore.mismatch")
     except (OSError, LookupError) as e:
-        return f"无法核对备份与当前程序：{e}"
+        return tr("restore.compare", e)
     return ""
 
 
@@ -476,26 +477,26 @@ def do_restore_manager(path):
     from patcher.cli import confirmed
 
     if not os.path.isfile(path):
-        err(f"目标不是文件：{path}")
+        err(tr("file.invalid", path))
         return
 
     bak = path + BAK_EXT
     if not os.path.exists(bak):
-        warn(f"以下目标没有备份：{os.path.basename(path)}（无需还原）。")
+        warn(tr("backup.none", os.path.basename(path)))
         return
 
     problem = _restore_problem(path, bak)
     if problem:
         warn(problem)
-        hint("已停止还原并保留备份。如需修复安装，请使用官方安装包。")
+        hint(tr("restore.refused"))
         return
 
     if is_locked(path):
-        err("程序被占用 —— 请先关闭该应用。")
+        err(tr("app.close"))
         return
 
-    if not confirmed("是否从备份还原 Manager？"):
-        hint("已取消还原。")
+    if not confirmed(tr("restore.app")):
+        hint(tr("restore.cancelled"))
         return
 
     hash_before = file_hash(path)
@@ -512,15 +513,15 @@ def do_restore_manager(path):
 
         fix_posix_permissions(path)
     except Exception as e:
-        err(f"还原出错：{e}")
+        err(tr("restore.error", e))
         return
 
     hash_after = file_hash(path)
     resign_macos_bundle(path)
     resign_macos_binary(path)
     print()
-    panel_rows = [("Target", os.path.basename(path))]
+    panel_rows = [(tr("panel.target"), os.path.basename(path))]
     if hash_before and hash_after and hash_before != hash_after:
-        panel_rows.append(("Before", f"{hash_before[:8]}...{hash_before[56:]}"))
-        panel_rows.append(("After", f"{hash_after[:8]}...{hash_after[56:]}"))
-    print_panel("RESTORE COMPLETE", panel_rows)
+        panel_rows.append((tr("panel.before"), f"{hash_before[:8]}...{hash_before[56:]}"))
+        panel_rows.append((tr("panel.after"), f"{hash_after[:8]}...{hash_after[56:]}"))
+    print_panel(tr("restore.done"), panel_rows)

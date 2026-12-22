@@ -3,6 +3,8 @@ import sys
 import ctypes
 import re
 import unicodedata
+
+from patcher.i18n import tr
 from patcher.constants import (
     VERSION, COLOR_RESET, COLOR_CYAN, COLOR_GREEN, COLOR_YELLOW, COLOR_RED,
     COLOR_BOLD, COLOR_DIM, COLOR_GRAY, COLOR_WHITE, COLOR_UNDERLINE,
@@ -68,7 +70,7 @@ def clear_screen():
 # 横幅、菜单分隔线和结果面板共用的布局常量。
 # BANNER_INNER_WIDTH 是边框内部的可见宽度。
 # MENU_WIDTH 是与之匹配的菜单外部宽度（含边框列）。
-BANNER_INNER_WIDTH = 47
+BANNER_INNER_WIDTH = 59
 MENU_WIDTH = BANNER_INNER_WIDTH + 2
 
 
@@ -103,17 +105,11 @@ def _frame_row(left, right="", accent=COLOR_CYAN):
     """构建一行边框内容：左侧文本 + 可选的右对齐文本。"""
     left_str = "  " + left
     fill = BANNER_INNER_WIDTH - _visible_len(left_str) - _visible_len(right) - 1
+    # Never truncate the translated label, file name or an ANSI escape.
     if fill < 1:
-        fill = 1
-    body = left_str + (" " * fill) + right + " "
-    # 修正到精确的可见宽度，避免 ANSI 转义序列导致填充偏差。
-    vis = _visible_len(body)
-    if vis < BANNER_INNER_WIDTH:
-        body = left_str + (" " * (fill + BANNER_INNER_WIDTH - vis)) + right + " "
-    elif vis > BANNER_INNER_WIDTH:
-        while _visible_len(body) > BANNER_INNER_WIDTH:
-            body = body[:-1]
-    return color("║", accent, COLOR_BOLD) + body + color("║", accent, COLOR_BOLD)
+        return left_str + " " + right
+    border = color("║", accent, COLOR_BOLD)
+    return border + left_str + " " * fill + right + " " + border
 
 
 def print_banner():
@@ -128,8 +124,8 @@ def print_banner():
     print()
     print(f"  {_frame_border('╔', '═', '╗')}")
     print(f"  {_frame_row(title_left, title_right)}")
-    print(f"  {_frame_row(color('Antigravity 区域限制解除工具', COLOR_CYAN))}")
-    print(f"  {_frame_row(color('纯净 • 无密钥 • 无遥测', COLOR_GREEN))}")
+    print(f"  {_frame_row(color(tr('banner.title'), COLOR_CYAN))}")
+    print(f"  {_frame_row(color(tr('banner.features'), COLOR_GREEN))}")
     print(f"  {_frame_border('╟', '─', '╢')}")
     print(f"  {_frame_row(telegram)}")
     print(f"  {_frame_row(youtube)}")

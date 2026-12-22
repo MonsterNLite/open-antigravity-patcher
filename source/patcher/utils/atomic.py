@@ -2,6 +2,8 @@ import os
 import stat
 import tempfile
 
+from patcher.i18n import tr
+
 
 def fsync_dir(dirpath):
     """同步目录，确保重命名操作可靠落盘。"""
@@ -33,10 +35,10 @@ def atomic_replace_posix(path, data, meta_source=None):
 
     # 禁止对符号链接进行操作
     if os.path.islink(path):
-        raise ValueError("Refusing to patch symlink")
+        raise ValueError(tr("file.symlink"))
 
     if not os.path.isfile(path):
-        raise ValueError("Target is not a regular file")
+        raise ValueError(tr("file.regular"))
 
     if meta_source is None:
         meta_source = path
@@ -97,7 +99,7 @@ def validate_patch_params(bdata, patches):
     for off, g in patches:
         # 检查偏移量是否为负
         if off < 0:
-            raise ValueError(f"Negative offset: {off}")
+            raise ValueError(tr("check.offset", off))
 
         fix = g.fix
 
@@ -108,27 +110,25 @@ def validate_patch_params(bdata, patches):
             # 补丁不得改变文件大小
             if len(fix) != len(orig):
                 raise ValueError(
-                    f"Patch changes file size: orig={len(orig)}, fix={len(fix)}"
+                    tr("check.size", len(orig), len(fix))
                 )
 
             # 检查是否越过文件边界
             if off + len(orig) > len(bdata):
                 raise ValueError(
-                    f"Patch offset out of bounds: offset={off}, "
-                    f"patch_size={len(orig)}, file_size={len(bdata)}"
+                    tr("check.bounds", off, len(orig), len(bdata))
                 )
 
             # 校验原始字节是否匹配
             if bdata[off:off + len(orig)] != orig:
                 raise ValueError(
-                    f"Original bytes mismatch at offset {off}"
+                    tr("check.bytes", off)
                 )
         else:
             # 没有原始字节时，至少检查边界
             if off + len(fix) > len(bdata):
                 raise ValueError(
-                    f"Patch offset out of bounds: offset={off}, "
-                    f"patch_size={len(fix)}, file_size={len(bdata)}"
+                    tr("check.bounds", off, len(fix), len(bdata))
                 )
 
 

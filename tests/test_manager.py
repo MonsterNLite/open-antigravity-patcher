@@ -16,7 +16,7 @@ from unittest.mock import patch
 SOURCE = Path(__file__).resolve().parents[1] / "source"
 sys.path.insert(0, str(SOURCE))
 
-from patcher import cli
+from patcher import cli, i18n
 from patcher.manager import discovery, patcher
 
 
@@ -31,6 +31,11 @@ def make_asar(version="2.42.0", name="antigravity", **overrides):
 
 class DesktopTests(unittest.TestCase):
     def setUp(self):
+        # These assertions exercise the original Chinese messages on any OS.
+        for language in (patch.object(i18n, "_language", "zh-CN"),
+                         patch.dict(os.environ, {"AGP_LANG": "zh-CN"})):
+            language.start()
+            self.addCleanup(language.stop)
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name) / "测试 [安装] 目录"

@@ -5,6 +5,7 @@ import subprocess
 import string
 from enum import Enum
 from packaging.version import Version
+from patcher.i18n import tr
 from patcher.constants import AG_REGISTRY_SUBKEY, MIN_AG_VERSION
 from patcher.utils.file import get_posix_invoking_user_home
 from patcher.utils.console import ok
@@ -142,9 +143,9 @@ def find_portable_candidates(search_type="ide"):
                                 candidates.append(dirpath)
                                 label = "Antigravity IDE"
                                 try:
-                                    ok(f"已找到便携版 {label} at: {dirpath}")
+                                    ok(tr("search.portable", label, dirpath))
                                 except Exception:
-                                    print(f"  [+] 已找到便携版 {label} at: {dirpath}")
+                                    print("  [+] " + tr("search.portable", label, dirpath))
                                 break
                 elif search_type == "antigravity":
                     # 查找 Antigravity 的特征
@@ -154,9 +155,9 @@ def find_portable_candidates(search_type="ide"):
                             candidates.append(dirpath)
                             label = "Antigravity"
                             try:
-                                ok(f"已找到便携版 {label} at: {dirpath}")
+                                ok(tr("search.portable", label, dirpath))
                             except Exception:
-                                print(f"  [+] 已找到便携版 {label} at: {dirpath}")
+                                print("  [+] " + tr("search.portable", label, dirpath))
 
     return candidates
 

@@ -4,6 +4,9 @@ import time
 import shutil
 import subprocess
 
+from patcher.i18n import tr
+
+
 try:
     import pwd
 except ImportError:
@@ -213,19 +216,19 @@ def resign_macos_bundle(main_js_path):
         # main.js 不在 .app 内（例如便携版副本）—— 跳过
         return
 
-    info(f"正在重新签名 {os.path.basename(app_path)}（ad-hoc）……")
+    info(tr("sign.start", os.path.basename(app_path)))
     try:
         subprocess.run(
             ["/usr/bin/codesign", "--force", "--deep", "--sign", "-", app_path],
             check=True, capture_output=True, text=True, timeout=60,
         )
-        ok("已应用 ad-hoc 签名")
+        ok(tr("sign.done"))
     except FileNotFoundError:
-        warn("未找到 codesign —— 请安装 Xcode 命令行工具")
+        warn(tr("sign.missing"))
         return
     except subprocess.CalledProcessError as e:
         stderr = (e.stderr or "").strip()
-        warn(f"codesign 执行失败：{stderr}")
+        warn(tr("sign.error", stderr))
         return
 
     remove_macos_quarantine(app_path)
@@ -245,14 +248,14 @@ def resign_macos_binary(path):
     from patcher.utils.console import info, ok, warn
 
     real = os.path.realpath(path)
-    info(f"正在重新签名 {os.path.basename(real)}（ad-hoc）……")
+    info(tr("sign.start", os.path.basename(real)))
     try:
         subprocess.run(
             ["/usr/bin/codesign", "--force", "--sign", "-", real],
             check=True, capture_output=True, text=True, timeout=60,
         )
-        ok("已应用 ad-hoc 签名")
+        ok(tr("sign.done"))
     except FileNotFoundError:
-        warn("未找到 codesign —— 请安装 Xcode 命令行工具")
+        warn(tr("sign.missing"))
     except subprocess.CalledProcessError as e:
-        warn(f"codesign 执行失败：{(e.stderr or '').strip()}")
+        warn(tr("sign.error", (e.stderr or '').strip()))

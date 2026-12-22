@@ -1,5 +1,6 @@
 import random
 
+from patcher.i18n import tr
 from patcher.utils.console import warn, hint, color, COLOR_CYAN
 
 
@@ -30,15 +31,15 @@ def confirm_with_captcha(message):
     # 而 cli.py 又导入了这些模块。
     from patcher.cli import _read_console_line
 
-    warn("警告：该文件似乎已经打过补丁。")
-    warn("重复打补丁很可能没有必要，并且可能引发问题。")
-    warn("如果你确定要继续，请解答下方的验证码。")
-    hint("答案留空并按回车即可返回主菜单。")
+    warn(tr("file.patched"))
+    warn(tr("repeat.warning"))
+    warn(tr("repeat.ask"))
+    hint(tr("repeat.cancel"))
 
     while True:
         question, expected = generate_math_captcha()
         print(f"  [?] {message}")
-        prompt = f"        {question} （{color('答案', COLOR_CYAN)}）: "
+        prompt = f"        {question}  {color(tr('repeat.answer'), COLOR_CYAN)} > "
 
         try:
             raw = _read_console_line(prompt).strip()
@@ -51,4 +52,4 @@ def confirm_with_captcha(message):
         if raw == expected:
             return True
 
-        warn("答案错误，请用新的验证码重试。")
+        warn(tr("repeat.wrong"))

@@ -4,6 +4,7 @@ import re
 import time
 import shutil
 
+from patcher.i18n import tr
 from patcher.constants import (
     MIN_AG_VERSION,
 )
@@ -68,11 +69,11 @@ def apply_patches(content, ag_version=None):
     applied = new_content != content
 
     if applied:
-        detail = f"replaced {len(matches)} occurrences"
+        detail = tr("ide.replaced", len(matches))
     elif already:
-        detail = "already patched"
+        detail = tr("patch.already")
     else:
-        detail = "pattern not found"
+        detail = tr("pattern.not_found")
 
     results.append({
         "Name": "isGoogleInternal -> true (auth)",
@@ -101,24 +102,23 @@ def warn_about_unsafe_backup(main_js_path, installed_version_str=None, current_c
                 backup_content = f.read()
             if len(backup_content.strip()) <= 512:
                 warnings.append(
-                    f"backup size is only {format_bytes(backup_size)} and it looks almost empty"
+                    tr("backup.empty", format_bytes(backup_size))
                 )
         except Exception as e:
-            warn(f"备份检查出错：{e}")
+            warn(tr("backup.check_failed", e))
             return False, False
     elif backup_size < 4096 or (current_size > 0 and backup_size < current_size // 10):
         warnings.append(
-            f"backup is much smaller than expected "
-            f"({format_bytes(backup_size)} vs {format_bytes(current_size)})"
+            tr("backup.small", format_bytes(backup_size), format_bytes(current_size))
         )
 
     if not warnings:
         return True, False
 
     for warning in warnings:
-        warn(f"备份警告：{warning}")
-    warn("还原此备份可能导致 Antigravity IDE 无法正常工作。")
-    warn(f"已保留备份：{os.path.basename(backup_path)}")
+        warn(tr("backup.warning", warning))
+    warn(tr("ide.unsafe"))
+    warn(tr("backup.kept", os.path.basename(backup_path)))
     return True, True
 
 
@@ -135,18 +135,18 @@ def do_patch(main_js_path, show_search_line=False):
     parsed_version = parse_version_safe(ver_str)
 
     if ver_status == VersionStatus.TOO_OLD:
-        err(f"不支持的版本：{ver_str}")
-        err(f"最低要求版本：{MIN_AG_VERSION}")
-        hint("请更新 Antigravity IDE 后重试。")
-        if not confirmed("仍要继续吗？"):
+        err(tr("version.unsupported", ver_str))
+        err(tr("version.minimum", MIN_AG_VERSION))
+        hint(tr("ide.update"))
+        if not confirmed(tr("confirm.continue")):
             return
     elif ver_status == VersionStatus.NOT_FOUND:
-        warn("无法检测 Antigravity IDE 版本（未找到注册表项）。")
-        if not confirmed("是否跳过版本检查继续？"):
+        warn(tr("ide.no_version"))
+        if not confirmed(tr("version.skip")):
             return
     elif ver_status == VersionStatus.PARSE_ERROR:
-        warn(f"无法解析版本号：{ver_str}")
-        if not confirmed("仍要继续吗？"):
+        warn(tr("version.invalid", ver_str))
+        if not confirmed(tr("confirm.continue")):
             return
     # VersionStatus.OK —— 无需询问，直接继续
 
@@ -154,21 +154,21 @@ def do_patch(main_js_path, show_search_line=False):
         with open(main_js_path, "r", encoding="utf-8") as f:
             content = f.read()
     except Exception as e:
-        err(f"读取出错：{e}")
+        err(tr("read.error", e))
         return
 
     current_is_patched = is_already_patched(content)
 
     if current_is_patched:
-        hint("文件似乎已打过补丁。")
-        if not confirm_with_captcha("仍要应用 main.js 补丁吗？"):
+        hint(tr("file.patched"))
+        if not confirm_with_captcha(tr("ide.again")):
             return
 
     # --- 备份 ---
     backup_path = main_js_path + ".bak"
 
     if not os.path.exists(backup_path) and not current_is_patched:
-        info("正在创建备份……")
+        info(tr("backup.creating"))
         if sys.platform == "darwin":
             app_path = find_app_bundle(main_js_path)
             if app_path:
@@ -177,11 +177,10 @@ def do_patch(main_js_path, show_search_line=False):
         try:
             shutil.copy2(main_js_path, backup_path)
             fix_posix_permissions(backup_path)
-            ok(f"备份：{os.path.basename(backup_path)} "
-               f"({format_bytes(file_size(backup_path))})")
+            ok(tr("backup.info", os.path.basename(backup_path), format_bytes(file_size(backup_path))))
         except PermissionError as e:
             if sys.platform == "darwin":
-                warn(f"权限不足，正在移除文件标志后重试……")
+                warn(tr("file.retry_flags"))
                 app_path = find_app_bundle(main_js_path)
                 if app_path:
                     remove_macos_immutable_flags(app_path)
@@ -189,25 +188,24 @@ def do_patch(main_js_path, show_search_line=False):
                 try:
                     shutil.copy2(main_js_path, backup_path)
                     fix_posix_permissions(backup_path)
-                    ok(f"备份：{os.path.basename(backup_path)} "
-                       f"({format_bytes(file_size(backup_path))})")
+                    ok(tr("backup.info", os.path.basename(backup_path), format_bytes(file_size(backup_path))))
                 except Exception as e2:
-                    err(f"备份出错：{e2}")
+                    err(tr("backup.error", e2))
                     return
             else:
-                err(f"备份出错：{e}")
+                err(tr("backup.error", e))
                 return
         except Exception as e:
-            err(f"备份出错：{e}")
+            err(tr("backup.error", e))
             return
     elif os.path.exists(backup_path):
-        hint("备份已存在 —— 跳过")
+        hint(tr("backup.exists"))
     elif current_is_patched:
-        warn("main.js 已打过补丁 —— 无需备份")
+        warn(tr("ide.no_backup"))
 
     hash_before = file_hash(main_js_path)
 
-    info("正在应用补丁……")
+    info(tr("patch.applying"))
     print()
 
     new_content, results = apply_patches(content, ag_version=parsed_version)
@@ -220,11 +218,11 @@ def do_patch(main_js_path, show_search_line=False):
     print()
 
     if new_content == content and current_is_patched:
-        ok("文件已打过补丁 —— 无需改动。")
+        ok(tr("patch.unchanged"))
         return
 
     if applied == 0:
-        err("未应用任何补丁。")
+        err(tr("patch.none"))
         handle_patch_failure()
         return
 
@@ -239,23 +237,23 @@ def do_patch(main_js_path, show_search_line=False):
         except PermissionError as e:
             if attempt == 0:
                 if sys.platform == "darwin":
-                    warn(f"权限不足，正在移除文件标志后重试……")
+                    warn(tr("file.retry_flags"))
                     app_path = find_app_bundle(main_js_path)
                     if app_path:
                         remove_macos_immutable_flags(app_path)
                         remove_macos_quarantine(app_path)
                     time.sleep(0.5)
                     continue
-                warn(f"权限不足（文件被占用）：{e}")
-                if confirmed("是否自动关闭正在运行的 Antigravity 进程并重试？"):
+                warn(tr("file.busy", e))
+                if confirmed(tr("app.terminate")):
                     terminate_processes(["Antigravity", "Antigravity IDE", "antigravity", "antigravity-ide"])
                     time.sleep(1.5)
                     continue
-            err(f"写入出错（权限不足）：{e}")
+            err(tr("write.denied", e))
             handle_patch_failure()
             return
         except Exception as e:
-            err(f"写入出错：{e}")
+            err(tr("write.error", e))
             handle_patch_failure()
             return
 
@@ -264,7 +262,7 @@ def do_patch(main_js_path, show_search_line=False):
         return
 
     # 清理 VS Code 已编译 JS 文件的缓存（CachedData / Code Cache）
-    info("正在清理 IDE 编译缓存……")
+    info(tr("ide.cache"))
     for c in _ide_cache_dirs():
         try:
             if os.path.isdir(c):
@@ -276,19 +274,19 @@ def do_patch(main_js_path, show_search_line=False):
     resign_macos_bundle(main_js_path)
 
     panel_rows = [
-        ("Target", os.path.basename(main_js_path)),
-        ("Patches", f"{applied}/{len(results)} applied"),
+        (tr("panel.target"), os.path.basename(main_js_path)),
+        (tr("panel.patches"), tr("panel.applied", applied, len(results))),
     ]
     if os.path.exists(backup_path):
         panel_rows.append(
-            ("Backup", f"{os.path.basename(backup_path)} ({format_bytes(file_size(backup_path))})")
+            (tr("panel.backup"), f"{os.path.basename(backup_path)} ({format_bytes(file_size(backup_path))})")
         )
     if hash_before and hash_after:
-        panel_rows.append(("Before", f"{hash_before[:8]}...{hash_before[56:]}"))
-        panel_rows.append(("After", f"{hash_after[:8]}...{hash_after[56:]}"))
-    panel_rows.append(("Done", time.strftime('%H:%M:%S')))
-    print_panel("PATCH COMPLETE", panel_rows)
-    hint("请重启 Antigravity IDE 并登录。")
+        panel_rows.append((tr("panel.before"), f"{hash_before[:8]}...{hash_before[56:]}"))
+        panel_rows.append((tr("panel.after"), f"{hash_after[:8]}...{hash_after[56:]}"))
+    panel_rows.append((tr("panel.time"), time.strftime('%H:%M:%S')))
+    print_panel(tr("patch.done"), panel_rows)
+    hint(tr("ide.restart"))
 
 
 def do_restore(main_js_path, show_search_line=False):
@@ -310,31 +308,31 @@ def do_restore(main_js_path, show_search_line=False):
     backup_path = main_js_path + ".bak"
 
     if not os.path.exists(backup_path):
-        err(f"未找到备份文件：{backup_path}")
+        err(tr("backup.not_found", backup_path))
         return
     try:
         with open(backup_path, "r", encoding="utf-8") as f:
             data = f.read()
     except Exception as e:
-        err(f"无法读取备份：{e}")
+        err(tr("backup.unreadable", e))
         return
 
     backup_size = file_size(backup_path)
     if backup_size <= 2048:
-        err("备份文件过小 —— 可能已损坏！")
-        if not confirmed("仍要还原吗？"):
-            hint("已取消还原。")
+        err(tr("backup.damaged"))
+        if not confirmed(tr("restore.proceed")):
+            hint(tr("restore.cancelled"))
             return
 
     if is_already_patched(data):
-        warn("备份本身似乎已被打过补丁！")
-        if not confirmed("是否还原这个已打补丁的备份？"):
-            hint("已取消还原。")
+        warn(tr("backup.patched"))
+        if not confirmed(tr("restore.patched")):
+            hint(tr("restore.cancelled"))
             return
 
-    restore_question = "仍要还原这个备份吗？" if backup_has_warnings else "是否从备份还原？"
+    restore_question = tr("restore.anyway") if backup_has_warnings else tr("restore.ask")
     if not confirmed(restore_question):
-        hint("已取消还原。")
+        hint(tr("restore.cancelled"))
         return
 
     hash_before = file_hash(main_js_path)
@@ -352,7 +350,7 @@ def do_restore(main_js_path, show_search_line=False):
         fix_posix_permissions(main_js_path)
     except Exception as e:
         if sys.platform == "darwin":
-            warn(f"还原失败，正在移除文件标志后重试……")
+            warn(tr("restore.retry"))
             app_path = find_app_bundle(main_js_path)
             if app_path:
                 remove_macos_immutable_flags(app_path)
@@ -364,7 +362,7 @@ def do_restore(main_js_path, show_search_line=False):
                 os.replace(tmp_path, main_js_path)
                 fix_posix_permissions(main_js_path)
             except Exception as e2:
-                err(f"还原出错：{e2}")
+                err(tr("restore.error", e2))
                 if os.path.exists(tmp_path):
                     try:
                         os.remove(tmp_path)
@@ -372,7 +370,7 @@ def do_restore(main_js_path, show_search_line=False):
                         pass
                 return
         else:
-            err(f"还原出错：{e}")
+            err(tr("restore.error", e))
             if os.path.exists(tmp_path):
                 try:
                     os.remove(tmp_path)
@@ -383,9 +381,9 @@ def do_restore(main_js_path, show_search_line=False):
     hash_after = file_hash(main_js_path)
     resign_macos_bundle(main_js_path)
 
-    panel_rows = [("Target", os.path.basename(main_js_path))]
+    panel_rows = [(tr("panel.target"), os.path.basename(main_js_path))]
     if hash_before and hash_after and hash_before != hash_after:
-        panel_rows.append(("Before", f"{hash_before[:8]}...{hash_before[56:]}"))
-        panel_rows.append(("After", f"{hash_after[:8]}...{hash_after[56:]}"))
-    panel_rows.append(("Done", time.strftime('%H:%M:%S')))
-    print_panel("RESTORE COMPLETE", panel_rows)
+        panel_rows.append((tr("panel.before"), f"{hash_before[:8]}...{hash_before[56:]}"))
+        panel_rows.append((tr("panel.after"), f"{hash_after[:8]}...{hash_after[56:]}"))
+    panel_rows.append((tr("panel.time"), time.strftime('%H:%M:%S')))
+    print_panel(tr("restore.done"), panel_rows)

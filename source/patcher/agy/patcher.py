@@ -7,6 +7,7 @@ import shutil
 import contextlib
 import filecmp
 
+from patcher.i18n import tr
 from patcher.constants import COLOR_CYAN
 from patcher.utils.console import (
     color,
@@ -55,7 +56,7 @@ class Gate:
             return ("patched", patched_offsets)
         unpatched_offsets = [m.start() + self.offset for m in self.sig.finditer(data)]
         if not unpatched_offsets:
-            raise LookupError("gate signature not found (unsupported version?)")
+            raise LookupError(tr("pattern.missing"))
         return ("unpatched", unpatched_offsets)
 
 
@@ -94,7 +95,7 @@ class MultiGate:
             except LookupError as e:
                 err = e
         if not matches:
-            raise err or LookupError("no gate signature matched")
+            raise err or LookupError(tr("pattern.none"))
         return matches
 
 
@@ -313,9 +314,9 @@ def _make_backup(path):
     if os.path.exists(bak):
         if filecmp.cmp(path, bak, shallow=False):
             return  # 备份已与当前构建一致
-        info(f"备份已过期（应用已更新）—— 正在刷新 {os.path.basename(path)}{BAK_EXT}")
+        info(tr("backup.refresh", os.path.basename(path), BAK_EXT))
     else:
-        info(f"正在创建备份 -> {os.path.basename(path)}{BAK_EXT}")
+        info(tr("backup.create", os.path.basename(path), BAK_EXT))
     if sys.platform == "darwin":
         ensure_macos_writable(path)
     try:
@@ -327,13 +328,13 @@ def _make_backup(path):
             and e.errno in (errno.EPERM, errno.EACCES)
         )
         if need_retry:
-            warn("备份被 macOS 文件标志阻止，正在移除标志后重试……")
+            warn(tr("backup.flags"))
             ensure_macos_writable(path)
             shutil.copy2(path, bak)
         else:
             raise
     fix_posix_permissions(bak)
-    ok(f"备份：{os.path.basename(bak)}（{format_bytes(file_size(bak))}）")
+    ok(tr("backup.info", os.path.basename(bak), format_bytes(file_size(bak))))
 
 
 def _copy_to_user_bin(path):
@@ -343,7 +344,7 @@ def _copy_to_user_bin(path):
     dest_path = os.path.join(dest_dir, "agy")
     if os.path.abspath(path) == os.path.abspath(dest_path):
         return
-    info(f"正在将文件保存到用户目录 -> {dest_path}")
+    info(tr("copy.save", dest_path))
     try:
         os.makedirs(dest_dir, exist_ok=True)
         if os.path.exists(dest_path):
@@ -353,9 +354,9 @@ def _copy_to_user_bin(path):
                 pass
         shutil.copy2(path, dest_path)
         os.chmod(dest_path, 0o755)
-        ok(f"文件已成功复制到：{dest_path}")
+        ok(tr("copy.saved", dest_path))
     except Exception as e:
-        warn(f"无法将文件复制到 {dest_path}：{e}")
+        warn(tr("copy.error", dest_path, e))
 
 
 def do_patch_agy(path):
@@ -368,8 +369,8 @@ def do_patch_agy(path):
         return
 
     hash_before = file_hash(path)
-    info(f"目标：{color(path, COLOR_CYAN)}")
-    hint(f"大小：{color(format_bytes(file_size(path)), COLOR_CYAN)}")
+    info(tr("file.target", color(path, COLOR_CYAN)))
+    hint(tr("file.size", color(format_bytes(file_size(path)), COLOR_CYAN)))
     print()
 
     write_success = False
@@ -377,13 +378,13 @@ def do_patch_agy(path):
     for attempt in range(2):
         if is_locked(path):
             if attempt == 0:
-                warn("程序文件被占用（Antigravity CLI 正在运行）。")
-                if confirmed("是否自动关闭正在运行的 agy 进程并重试？"):
+                warn(tr("cli.locked"))
+                if confirmed(tr("cli.terminate")):
                     terminate_processes(["agy"])
                     import time
                     time.sleep(1.5)
                     continue
-            err("文件被占用 —— 请先关闭 Antigravity CLI。")
+            err(tr("cli.close"))
             return
 
         # 在 mmap 中扫描，并在写入之前关闭（零拷贝扫描）
@@ -391,11 +392,11 @@ def do_patch_agy(path):
         try:
             with _mapped(path) as d:
                 all_patched = True
-                for gate_obj, gate_label in ALL_GATES:
+                for gate_obj, _ in ALL_GATES:
                     try:
                         matches = gate_obj.resolve_all(d)
                     except LookupError as e:
-                        err(f"{gate_label}：{e}")
+                        err(tr("pattern.error", tr("cli.rule"), e))
                         handle_patch_failure()
                         return
                     for kind, offsets, g in matches:
@@ -404,8 +405,8 @@ def do_patch_agy(path):
                             for off in offsets:
                                 patches.append((off, g))
                 if all_patched:
-                    hint("agy 已打过补丁（所有 gate 均已应用）。")
-                    if not confirm_with_captcha("仍要应用补丁吗？"):
+                    hint(tr("cli.patched"))
+                    if not confirm_with_captcha(tr("patch.again")):
                         return
                     # 重新打补丁：重写所有 gate
                     patches = []
@@ -414,7 +415,7 @@ def do_patch_agy(path):
                             for off in offsets:
                                 patches.append((off, g))
         except OSError as e:
-            err(f"读取错误：{e}")
+            err(tr("read.error", e))
             return
 
         if not patches:
@@ -423,13 +424,13 @@ def do_patch_agy(path):
         try:
             _make_backup(path)
         except (PermissionError, OSError) as e:
-            err(f"备份错误：{e}")
+            err(tr("backup.error", e))
             if sys.platform == "darwin":
-                hint("macOS 阻止了写入（Errno 1 Operation not permitted）。")
-                hint("请关闭 Antigravity，然后使用 sudo 重新运行本工具：")
-                hint("  sudo python main.py   （或 sudo ./Open_AG_Patcher）")
+                hint(tr("mac.denied"))
+                hint(tr("mac.restart"))
+                hint("  " + tr("mac.command"))
             else:
-                hint("没有写入权限 —— 请先关闭 agy，并以管理员/root 身份重新运行。")
+                hint(tr("cli.permission"))
             handle_patch_failure()
             return
 
@@ -460,34 +461,34 @@ def do_patch_agy(path):
         except PermissionError as e:
             if attempt == 0:
                 if sys.platform == "darwin":
-                    warn(f"写入被 macOS 阻止（文件标志/属主）：{e}")
+                    warn(tr("mac.owner", e))
                     ensure_macos_writable(path)
                     import time
                     time.sleep(0.5)
                     continue
-                warn(f"权限被拒绝（文件被占用）：{e}")
-                if confirmed("是否自动关闭正在运行的 agy 进程并重试？"):
+                warn(tr("file.busy", e))
+                if confirmed(tr("cli.terminate")):
                     terminate_processes(["agy"])
                     import time
                     time.sleep(1.5)
                     continue
-            err(f"写入错误（权限被拒绝）：{e}")
+            err(tr("write.denied", e))
             if sys.platform == "darwin":
-                hint("请关闭 Antigravity 并使用 sudo 重新运行：sudo python main.py")
+                hint(tr("mac.rerun"))
             handle_patch_failure()
             return
         except OSError as e:
             if e.errno in (errno.EPERM, errno.EACCES) and attempt == 0 and sys.platform == "darwin":
-                warn(f"写入被 macOS 阻止（文件标志/属主）：{e}")
+                warn(tr("mac.owner", e))
                 ensure_macos_writable(path)
                 import time
                 time.sleep(0.5)
                 continue
-            err(f"写入错误：{e}")
+            err(tr("write.error", e))
             handle_patch_failure()
             return
         except Exception as e:
-            err(f"写入错误：{e}")
+            err(tr("write.error", e))
             handle_patch_failure()
             return
 
@@ -501,45 +502,46 @@ def do_patch_agy(path):
     if os.name == "posix":
         _copy_to_user_bin(path)
     print()
-    step("修补 agy 程序", True, f"{len(patches)} 个 gate")
+    step(tr("cli.patch"), True, tr("pattern.count", len(patches)))
     print()
     panel_rows = [
-        ("目标", os.path.basename(path)),
+        (tr("panel.target"), os.path.basename(path)),
     ]
     for off, g in patches:
-        panel_rows.append(("Gate", f"{g.desc} @ 0x{off:x}"))
+        label = g.desc.replace("eligibility screen off", tr("cli.rule"))
+        panel_rows.append((tr("panel.rule"), f"{label} @ 0x{off:x}"))
     if hash_before and hash_after:
-        panel_rows.append(("修补前", f"{hash_before[:8]}...{hash_before[56:]}"))
-        panel_rows.append(("修补后", f"{hash_after[:8]}...{hash_after[56:]}"))
-    print_panel("打补丁完成", panel_rows)
-    hint("请重启 Antigravity CLI 以使更改生效。")
+        panel_rows.append((tr("panel.before"), f"{hash_before[:8]}...{hash_before[56:]}"))
+        panel_rows.append((tr("panel.after"), f"{hash_after[:8]}...{hash_after[56:]}"))
+    print_panel(tr("patch.done"), panel_rows)
+    hint(tr("cli.restart"))
 
 
 def do_restore_agy(path):
     from patcher.cli import confirmed
 
     if not os.path.isfile(path):
-        err(f"目标不是文件：{path}")
+        err(tr("file.invalid", path))
         return
 
     bak = path + BAK_EXT
     if not os.path.exists(bak):
-        warn(f"{os.path.basename(path)} 没有备份（无内容可还原）。")
+        warn(tr("backup.none", os.path.basename(path)))
         return
 
     status, _ = get_status(path)
     if status != "patched":
-        warn("agy 未打补丁 —— 跳过还原（备份可能来自其他版本）。")
-        if not confirmed("仍要从备份还原吗？"):
-            hint("已取消还原。")
+        warn(tr("cli.original"))
+        if not confirmed(tr("restore.anyway")):
+            hint(tr("restore.cancelled"))
             return
 
     if is_locked(path):
-        err("程序文件被占用 —— 请先关闭 Antigravity CLI。")
+        err(tr("cli.close"))
         return
 
-    if not confirmed("是否从备份还原 agy？"):
-        hint("已取消还原。")
+    if not confirmed(tr("cli.restore")):
+        hint(tr("restore.cancelled"))
         return
 
     hash_before = file_hash(path)
@@ -556,7 +558,7 @@ def do_restore_agy(path):
 
         fix_posix_permissions(path)
     except Exception as e:
-        err(f"还原错误：{e}")
+        err(tr("restore.error", e))
         return
 
     hash_after = file_hash(path)
@@ -565,8 +567,8 @@ def do_restore_agy(path):
     if os.name == "posix":
         _copy_to_user_bin(path)
     print()
-    panel_rows = [("目标", os.path.basename(path))]
+    panel_rows = [(tr("panel.target"), os.path.basename(path))]
     if hash_before and hash_after and hash_before != hash_after:
-        panel_rows.append(("修补前", f"{hash_before[:8]}...{hash_before[56:]}"))
-        panel_rows.append(("修补后", f"{hash_after[:8]}...{hash_after[56:]}"))
-    print_panel("还原完成", panel_rows)
+        panel_rows.append((tr("panel.before"), f"{hash_before[:8]}...{hash_before[56:]}"))
+        panel_rows.append((tr("panel.after"), f"{hash_after[:8]}...{hash_after[56:]}"))
+    print_panel(tr("restore.done"), panel_rows)

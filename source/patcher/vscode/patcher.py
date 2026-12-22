@@ -3,6 +3,7 @@ import re
 import shutil
 import filecmp
 
+from patcher.i18n import tr
 from patcher.constants import COLOR_CYAN, COLOR_GREEN, COLOR_YELLOW
 from patcher.utils.console import (
     color,
@@ -105,12 +106,12 @@ def _make_backup(path):
     if os.path.exists(bak):
         if filecmp.cmp(path, bak, shallow=False):
             return
-        info(f"备份已过期（扩展已更新） —— 正在刷新 {os.path.basename(path)}{BAK_EXT}")
+        info(tr("extension.refresh", os.path.basename(path), BAK_EXT))
     else:
-        info(f"正在创建备份 -> {os.path.basename(path)}{BAK_EXT}")
+        info(tr("backup.create", os.path.basename(path), BAK_EXT))
     shutil.copy2(path, bak)
     fix_posix_permissions(bak)
-    ok(f"备份：{os.path.basename(bak)} ({format_bytes(file_size(bak))})")
+    ok(tr("backup.info", os.path.basename(bak), format_bytes(file_size(bak))))
 
 
 def do_patch_vscode(extension_js_path):
@@ -118,20 +119,20 @@ def do_patch_vscode(extension_js_path):
     from patcher.cli import confirmed
 
     if not extension_js_path or not os.path.isfile(extension_js_path):
-        err("未找到 Antigravity VS Code 的 extension.js。")
-        hint("请在 VS Code 中安装 'Google Antigravity' 扩展并运行一次。")
+        err(tr("extension.no_js"))
+        hint(tr("extension.setup"))
         return False
 
     path = extension_js_path
-    info(f"目标：{color(path, COLOR_CYAN)}")
-    hint(f"大小：{color(format_bytes(file_size(path)), COLOR_CYAN)}")
+    info(tr("file.target", color(path, COLOR_CYAN)))
+    hint(tr("file.size", color(format_bytes(file_size(path)), COLOR_CYAN)))
     print()
 
     try:
         with open(path, "r", encoding="utf-8") as f:
             content = f.read()
     except Exception as e:
-        err(f"读取出错：{e}")
+        err(tr("read.error", e))
         handle_patch_failure()
         return False
 
@@ -142,13 +143,13 @@ def do_patch_vscode(extension_js_path):
 
     statuses = [s1, s2]
     if all(s == "not-found" for s in statuses):
-        err("在 extension.js 中未找到补丁特征（扩展版本不受支持？）。")
+        err(tr("extension.unsupported"))
         handle_patch_failure()
         return False
 
     if all(s in ("already", "not-found") for s in statuses) and already:
-        hint("extension.js 已打过补丁（两部分均已修补）。")
-        if not confirmed("仍要应用补丁吗？"):
+        hint(tr("extension.already"))
+        if not confirmed(tr("patch.again")):
             return True
         # 重新打补丁：若存在备份则基于备份重建，否则直接继续
         bak = path + BAK_EXT
@@ -157,7 +158,7 @@ def do_patch_vscode(extension_js_path):
                 with open(bak, "r", encoding="utf-8") as f:
                     new_content = f.read()
             except Exception as e:
-                warn(f"无法读取用于重新打补丁的备份：{e}")
+                warn(tr("extension.no_backup", e))
         new_content, s1 = _apply_part1(new_content)
         new_content, s2 = _apply_part2(new_content)
 
@@ -166,43 +167,43 @@ def do_patch_vscode(extension_js_path):
         try:
             _make_backup(path)
         except (PermissionError, OSError) as e:
-            err(f"备份出错：{e}")
-            hint("请关闭 VS Code 窗口后重试。若以 root 安装，请用 sudo 重新运行。")
+            err(tr("backup.error", e))
+            hint(tr("extension.permissions"))
             handle_patch_failure()
             return False
         try:
             with open(path, "w", encoding="utf-8", newline="") as f:
                 f.write(new_content)
         except PermissionError as e:
-            err(f"写入出错（文件被占用？）：{e}")
-            hint("请关闭 VS Code 窗口后重试。")
+            err(tr("write.lock", e))
+            hint(tr("extension.close"))
             handle_patch_failure()
             return False
         except Exception as e:
-            err(f"写入出错：{e}")
+            err(tr("write.error", e))
             handle_patch_failure()
             return False
 
     applied_parts = sum(1 for s in statuses if s in ("applied", "already"))
     print()
-    step("Patch Antigravity VS Code extension", bool(changed or already),
-         f"{applied_parts}/2 part(s)")
+    step(tr("extension.patch"), bool(changed or already),
+         tr("extension.parts", applied_parts))
     print()
     panel_rows = [
-        ("Target", os.path.basename(os.path.dirname(path))),
-        ("File", os.path.basename(path)),
-        ("Part 1", {"applied": "injected skip-download guard",
-                    "already": "already patched",
-                    "not-found": "pattern not found"}[s1]),
-        ("Part 2", {"applied": "isChannelChanged -> false",
-                    "already": "already patched",
-                    "not-found": "pattern not found"}[s2]),
+        (tr("panel.target"), os.path.basename(os.path.dirname(path))),
+        (tr("panel.file"), os.path.basename(path)),
+        (tr("panel.first"), {"applied": tr("extension.guard"),
+                    "already": tr("patch.already"),
+                    "not-found": tr("pattern.not_found")}[s1]),
+        (tr("panel.second"), {"applied": "isChannelChanged -> false",
+                    "already": tr("patch.already"),
+                    "not-found": tr("pattern.not_found")}[s2]),
     ]
     hash_before = file_hash(path)
-    panel_rows.append(("Hash", f"{hash_before[:8]}...{hash_before[56:]}" if hash_before else "n/a"))
-    print_panel("PATCH COMPLETE" if (changed or already) else "PATCH SKIPPED", panel_rows)
+    panel_rows.append((tr("panel.hash"), f"{hash_before[:8]}...{hash_before[56:]}" if hash_before else tr('panel.na')))
+    print_panel(tr("patch.done") if (changed or already) else tr("panel.skip"), panel_rows)
     if changed:
-        hint("请重新加载 VS Code 窗口（开发者：重新加载窗口）使改动生效。")
+        hint(tr("extension.reload"))
     return True
 
 
@@ -213,30 +214,30 @@ def do_restore_vscode(extension_js_path):
     from patcher.cli import confirmed
 
     if not extension_js_path or not os.path.isfile(extension_js_path):
-        err("未找到 Antigravity VS Code 的 extension.js。")
+        err(tr("extension.no_js"))
         return
 
     path = extension_js_path
     bak = path + BAK_EXT
     if not os.path.exists(bak):
-        warn(f"以下目标没有备份：{os.path.basename(path)}（无需还原）。")
+        warn(tr("backup.none", os.path.basename(path)))
         return
 
     try:
         with open(path, "r", encoding="utf-8") as f:
             content = f.read()
     except Exception as e:
-        err(f"读取出错：{e}")
+        err(tr("read.error", e))
         return
 
     if not is_already_patched(content):
-        warn("extension.js 未打补丁 —— 跳过还原（备份可能是其他构建版本）。")
-        if not confirmed("仍要从备份还原吗？"):
-            hint("已取消还原。")
+        warn(tr("extension.original"))
+        if not confirmed(tr("restore.anyway")):
+            hint(tr("restore.cancelled"))
             return
 
-    if not confirmed("是否从备份还原 Antigravity VS Code 的 extension.js？"):
-        hint("已取消还原。")
+    if not confirmed(tr("extension.restore")):
+        hint(tr("restore.cancelled"))
         return
 
     hash_before = file_hash(path)
@@ -244,21 +245,21 @@ def do_restore_vscode(extension_js_path):
         shutil.copy2(bak, path)
         fix_posix_permissions(path)
     except PermissionError as e:
-        err(f"还原出错（文件被占用？）：{e}")
-        hint("请关闭 VS Code 窗口后重试。")
+        err(tr("restore.lock", e))
+        hint(tr("extension.close"))
         return
     except Exception as e:
-        err(f"还原出错：{e}")
+        err(tr("restore.error", e))
         return
 
     hash_after = file_hash(path)
     print()
-    panel_rows = [("Target", os.path.basename(path))]
+    panel_rows = [(tr("panel.target"), os.path.basename(path))]
     if hash_before and hash_after and hash_before != hash_after:
-        panel_rows.append(("Before", f"{hash_before[:8]}...{hash_before[56:]}"))
-        panel_rows.append(("After", f"{hash_after[:8]}...{hash_after[56:]}"))
-    print_panel("RESTORE COMPLETE", panel_rows)
-    hint("请重新加载 VS Code 窗口（开发者：重新加载窗口）使改动生效。")
+        panel_rows.append((tr("panel.before"), f"{hash_before[:8]}...{hash_before[56:]}"))
+        panel_rows.append((tr("panel.after"), f"{hash_after[:8]}...{hash_after[56:]}"))
+    print_panel(tr("restore.done"), panel_rows)
+    hint(tr("extension.reload"))
 
     # --- 还原 ~/.gemini/bin 中的程序文件（由 agy 补丁器修补） ---
     from patcher.vscode.discovery import find_gemini_antigravity_binary
@@ -267,7 +268,7 @@ def do_restore_vscode(extension_js_path):
     gemini_bin = find_gemini_antigravity_binary()
     if gemini_bin and os.path.exists(gemini_bin + ".agybak"):
         print()
-        info(f"已找到已打补丁的程序备份：{color(gemini_bin, COLOR_CYAN)}")
+        info(tr("extension.backup", color(gemini_bin, COLOR_CYAN)))
         do_restore_agy(gemini_bin)
     elif gemini_bin:
-        hint(f"程序 {os.path.basename(gemini_bin)}在 ~/.gemini/bin 中没有备份 —— 无需还原。")
+        hint(tr("extension.none", os.path.basename(gemini_bin)))

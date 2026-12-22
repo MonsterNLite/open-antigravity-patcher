@@ -4,9 +4,9 @@
 <h1 align="center"><img src="assets/banner.svg" width="100%" alt="Open AG Patcher"></h1>
 
 <p align="center">
-  <a href="https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.0/Open_AG_Patcher_Windows.exe"><img src="assets/windows.svg" height="36" alt="Windows x64"></a>
+  <a href="https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Windows.exe"><img src="assets/windows.svg" height="36" alt="Windows x64"></a>
   <a href="https://github.com/MonsterNLite/open-antigravity-patcher/releases/tag/v1.4.0"><img src="assets/release.svg" height="36" alt="Release 1.4.0"></a>
-  <a href="https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.0/SHA256SUMS.txt"><img src="assets/sha256.svg" height="36" alt="SHA-256"></a>
+  <a href="https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/SHA256SUMS.txt"><img src="assets/sha256.svg" height="36" alt="SHA-256"></a>
   <a href="../LICENSE"><img src="assets/license.svg" height="36" alt="GPL-3.0"></a>
 </p>
 
@@ -21,14 +21,30 @@ Open AG Patcher — неофициальная утилита с открыты�
 
 ## 🚀 Быстрый старт
 
-### Загрузка и проверка для Windows x64
+### [Скачать последнюю стабильную версию](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest)
+
+Выберите один из двух вариантов. Оба содержат Python. В Linux выполните `uname -m`. Для `arm64` или `aarch64` выберите ARM64, для `x86_64` — x64.
+
+| Система | Процессор | Установщик | Переносная версия |
+| --- | --- | --- | --- |
+| Windows | x64 | [MSI](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Windows_x64.msi) | [EXE](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Windows.exe) |
+| macOS | Apple Silicon + Intel | [PKG](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_macOS_universal2.pkg) | [tar.gz](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_macOS_universal2.tar.gz) |
+| Linux | x64 | [DEB](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Linux_x64.deb) | [tar.gz](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Linux_x64.tar.gz) |
+| Linux | ARM64 | [DEB](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Linux_arm64.deb) | [tar.gz](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Linux_arm64.tar.gz) |
+
+После установки MSI запустите программу из меню «Пуск». В macOS пакет PKG устанавливает `/usr/local/bin/open-ag-patcher`, в Linux пакет DEB устанавливает `/usr/bin/open-ag-patcher`. После установки выполните в терминале `open-ag-patcher --version`. Если вы выбрали архив, распакуйте его и выполните `./open-ag-patcher --version`. Для Linux нужна glibc 2.35 или новее.
+
+Сверьте имя файла и контрольную сумму с [SHA256SUMS.txt](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/SHA256SUMS.txt) из того же релиза. В macOS используйте `shasum -a 256 имя_файла`, в Linux — `sha256sum имя_файла`. Установщики для Windows и macOS не подписаны. Пакеты для macOS не прошли нотариальное заверение Apple.
+
+### Проверка переносной версии для Windows · v1.4.0
 
 1. Сохраните [программу для Windows x64](https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.0/Open_AG_Patcher_Windows.exe) и [SHA256SUMS.txt](https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.0/SHA256SUMS.txt) из [релиза v1.4.0](https://github.com/MonsterNLite/open-antigravity-patcher/releases/tag/v1.4.0) в одну папку.
 2. Откройте PowerShell в этой папке. Результат сравнения должен быть `True`. Если он равен `False`, не запускайте файл. Загрузите оба файла заново из одного релиза.
 
 ```powershell
-$expected = ((Get-Content -LiteralPath .\SHA256SUMS.txt -TotalCount 1) -split '\s+')[0]
-(Get-FileHash -LiteralPath .\Open_AG_Patcher_Windows.exe -Algorithm SHA256).Hash -eq $expected
+$file = 'Open_AG_Patcher_Windows.exe'
+$entry = Get-Content -LiteralPath .\SHA256SUMS.txt | Where-Object { ($_ -split '\s+', 2)[1] -eq $file }
+(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -eq ($entry -split '\s+')[0]
 ```
 
 3. После проверки запустите диагностику настольного приложения и посмотрите путь и код выхода. Закрывать приложение и запрашивать права администратора не нужно.
@@ -240,6 +256,8 @@ Antigravity/
 <a name="dev"></a>
 
 ## 🧪 Тесты, сборка и участие
+
+**Публикация** · Отправьте на GitHub тег стабильной версии вида `vX.Y.Z`. [Процесс Release](https://github.com/MonsterNLite/open-antigravity-patcher/actions/workflows/release.yml) задаёт версию программы по тегу, запускает тесты и сборку в четырёх средах сборки, проверяет пакеты и публикует релиз. Чтобы дополнить существующий релиз, выберите **Run workflow** для `main` и введите исходный тег. Процесс сохраняет опубликованные пакеты, добавляет недостающие файлы и обновляет список контрольных сумм.
 
 Запустите автономные тесты из корня проекта. Тесты используют искусственные данные в памяти и временных файлах, не скачивают приложение и не меняют установленные файлы.
 

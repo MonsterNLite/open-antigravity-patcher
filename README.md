@@ -4,9 +4,9 @@
 <h1 align="center"><img src="docs/assets/banner.svg" width="100%" alt="Open AG Patcher"></h1>
 
 <p align="center">
-  <a href="https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.0/Open_AG_Patcher_Windows.exe"><img src="docs/assets/windows.svg" height="36" alt="Windows x64"></a>
+  <a href="https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Windows.exe"><img src="docs/assets/windows.svg" height="36" alt="Windows x64"></a>
   <a href="https://github.com/MonsterNLite/open-antigravity-patcher/releases/tag/v1.4.0"><img src="docs/assets/release.svg" height="36" alt="Release 1.4.0"></a>
-  <a href="https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.0/SHA256SUMS.txt"><img src="docs/assets/sha256.svg" height="36" alt="SHA-256"></a>
+  <a href="https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/SHA256SUMS.txt"><img src="docs/assets/sha256.svg" height="36" alt="SHA-256"></a>
   <a href="LICENSE"><img src="docs/assets/license.svg" height="36" alt="GPL-3.0"></a>
 </p>
 
@@ -21,14 +21,30 @@ Open AG Patcher 是一款非官方开源工具，支持检查、修补和还原 
 
 ## 🚀 快速开始
 
-### Windows x64 下载与校验
+### [下载最新稳定版](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest)
+
+安装包和便携版任选一种，都已包含 Python。在 Linux 上运行 `uname -m` 查看处理器，`arm64` 或 `aarch64` 选 ARM64，`x86_64` 选 x64。
+
+| 系统 | 处理器 | 安装包 | 便携版 |
+| --- | --- | --- | --- |
+| Windows | x64 | [MSI](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Windows_x64.msi) | [EXE](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Windows.exe) |
+| macOS | Apple Silicon + Intel | [PKG](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_macOS_universal2.pkg) | [tar.gz](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_macOS_universal2.tar.gz) |
+| Linux | x64 | [DEB](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Linux_x64.deb) | [tar.gz](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Linux_x64.tar.gz) |
+| Linux | ARM64 | [DEB](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Linux_arm64.deb) | [tar.gz](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Linux_arm64.tar.gz) |
+
+Windows 安装 MSI 后从开始菜单启动。macOS 的 PKG 会安装 `/usr/local/bin/open-ag-patcher`，Linux 的 DEB 会安装 `/usr/bin/open-ag-patcher`。安装后在终端运行 `open-ag-patcher --version`。如果选择压缩包，解压后运行 `./open-ag-patcher --version`。Linux 版本需要 glibc 2.35 或更高版本。
+
+请用同一版本的 [SHA256SUMS.txt](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/SHA256SUMS.txt) 核对文件名和摘要。macOS 用 `shasum -a 256 文件名`，Linux 用 `sha256sum 文件名`。Windows 安装包未签名，macOS 安装包未签名且未通过 Apple 公证。
+
+### Windows 便携版校验示例 · v1.4.0
 
 1. 从 [v1.4.0 发布页](https://github.com/MonsterNLite/open-antigravity-patcher/releases/tag/v1.4.0) 下载 [Windows x64 程序](https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.0/Open_AG_Patcher_Windows.exe) 和 [SHA256SUMS.txt](https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.0/SHA256SUMS.txt)，放进同一个文件夹。
 2. 在该文件夹中打开 PowerShell。下面的命令会比较哈希值，结果应为 `True`。若显示 `False`，请停止运行并重新下载同一版本的两个文件。
 
 ```powershell
-$expected = ((Get-Content -LiteralPath .\SHA256SUMS.txt -TotalCount 1) -split '\s+')[0]
-(Get-FileHash -LiteralPath .\Open_AG_Patcher_Windows.exe -Algorithm SHA256).Hash -eq $expected
+$file = 'Open_AG_Patcher_Windows.exe'
+$entry = Get-Content -LiteralPath .\SHA256SUMS.txt | Where-Object { ($_ -split '\s+', 2)[1] -eq $file }
+(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -eq ($entry -split '\s+')[0]
 ```
 
 3. 校验通过后，先运行桌面版只读检查，查看目标和退出码。无需关闭 App 或申请管理员权限。
@@ -240,6 +256,8 @@ Windows 和 Linux 还会比较修改位置以及修改范围外的所有字节�
 <a name="dev"></a>
 
 ## 🧪 测试、构建与贡献
+
+**发布新版本** · 将 `vX.Y.Z` 格式的稳定版标签推送到 GitHub 时，[Release 工作流](https://github.com/MonsterNLite/open-antigravity-patcher/actions/workflows/release.yml) 会在四个构建环境中测试和打包，用标签设置程序版本，并在核对附件后发布。要补发已有版本，在 `main` 上选择 **Run workflow** 并输入原标签。工作流会保留已发布的安装包和便携版，只补齐缺少的文件并更新校验清单。
 
 在仓库根目录运行离线测试。测试使用内存和临时文件中的合成数据，不下载或修改实际安装。
 

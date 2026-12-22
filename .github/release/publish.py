@@ -14,8 +14,8 @@ PACKAGES = [
     "Open_AG_Patcher_Windows.exe",
     "Open_AG_Patcher_Windows_x64.msi",
     *(f"Open_AG_Patcher_{system}_{arch}.{ext}"
-      for system, installer in (("macOS", "pkg"), ("Linux", "deb"))
-      for arch in ("arm64", "x64") for ext in (installer, "tar.gz")),
+      for system, installer, arches in (("macOS", "pkg", ("universal2",)), ("Linux", "deb", ("arm64", "x64")))
+      for arch in arches for ext in (installer, "tar.gz")),
 ]
 
 

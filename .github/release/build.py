@@ -112,7 +112,8 @@ def unix(binary, version, name, system, arch):
 def main(system, arch):
     cpu = platform.machine().lower()
     actual = {"amd64": "x64", "x86_64": "x64", "arm64": "arm64", "aarch64": "arm64"}
-    if actual.get(cpu) != arch or platform.system().replace("Darwin", "macOS") != system:
+    host = "x64" if arch == "universal2" else arch
+    if actual.get(cpu) != host or platform.system().replace("Darwin", "macOS") != system:
         raise RuntimeError(f"Unexpected runner {platform.system()} {cpu}")
     version = os.environ["RELEASE_TAG"].removeprefix("v")
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
@@ -126,9 +127,14 @@ def main(system, arch):
             stage_version(version)
             exe = WIN_EXE if system == "Windows" else CLI
             args = ["--icon=source/icon.ico", "--version-file=source/version.txt"] if system == "Windows" else []
+            if system == "macOS":
+                args = ["--target-arch", "universal2"]
             run(sys.executable, "-m", "PyInstaller", "--onefile", "--clean", "--noupx",
                 "--name", Path(exe).stem, *args, "source/main.py")
             binary = Path("dist") / exe
+            if system == "macOS":
+                run("lipo", binary, "-verify_arch", "arm64", "x86_64")
+                run("codesign", "--verify", "--all-architectures", binary)
             verify_cli(binary, version)
             name = f"Open_AG_Patcher_{system}_{arch}"
             if system == "Windows":

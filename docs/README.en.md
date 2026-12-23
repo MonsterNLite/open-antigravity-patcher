@@ -5,7 +5,7 @@
 
 <p align="center">
   <a href="https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Windows.exe"><img src="assets/windows.svg" height="36" alt="Windows x64"></a>
-  <a href="https://github.com/MonsterNLite/open-antigravity-patcher/releases/tag/v1.4.0"><img src="assets/release.svg" height="36" alt="Release 1.4.0"></a>
+  <a href="https://github.com/MonsterNLite/open-antigravity-patcher/releases/tag/v1.4.1"><img src="assets/release.svg" height="36" alt="Release 1.4.1"></a>
   <a href="https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/SHA256SUMS.txt"><img src="assets/sha256.svg" height="36" alt="SHA-256"></a>
   <a href="../LICENSE"><img src="assets/license.svg" height="36" alt="GPL-3.0"></a>
 </p>
@@ -13,7 +13,7 @@
 Open AG Patcher is an unofficial, open-source tool for **Antigravity App, IDE, CLI and the VS Code extension**. It checks local files, applies patches and restores files from backups.
 
 > [!TIP]
-> **v1.4.0 supports four interface languages.** The tool selects a language at startup. Enter `13` in the main menu to switch for this session. This version retains the detection rules for App **2.42.0** and CLI **1.6.2**.
+> **v1.4.1 supports App 2.43.0 and CLI 1.6.3.** The interface supports four languages and selects one at startup; enter `13` in the main menu to switch for this session. App 2.42.0/2.43.0 and CLI 1.6.2/1.6.3 use the same detection rules.
 
 [Start](#start) · [Language](#languages) · [Report](#check) · [Menu](#components) · [Detection](#design) · [Restore](#restore) · [FAQ](#faq) · [Develop](#dev) · [Credits](#credits)
 
@@ -161,8 +161,8 @@ Launch the EXE or run `python source/main.py` for the interactive menu. Windows 
 | Component | Local target | Patch / Restore | Backup suffix |
 | --- | --- | :---: | --- |
 | Antigravity IDE | `main.js` | `1` / `5` | `.bak` |
-| Antigravity App 2.42.0 | `language_server` | `2` / `6` | `.agybak` |
-| Antigravity CLI 1.6.2 | `agy` | `3` / `7` | `.agybak` |
+| Antigravity App 2.42.0 / 2.43.0 | `language_server` | `2` / `6` | `.agybak` |
+| Antigravity CLI 1.6.2 / 1.6.3 | `agy` | `3` / `7` | `.agybak` |
 | VS Code · Google Antigravity | `extension.js` + `~/.gemini/bin` | `4` / `8` | `.vscodebak` + `.agybak` |
 
 Use `9` for updates, `10` for the repository, `11` for individual paths, `12` for credits, `13` for language and `0` to exit. Confirm with `y`, `yes`, `是` or `да`.
@@ -187,7 +187,7 @@ Linux      /opt/antigravity/resources/bin/language_server
 
 <a name="design"></a>
 
-## ⚙️ How 2.42.0 detection works
+## ⚙️ How 2.42.0 / 2.43.0 detection works
 
 App, IDE and CLI ship independently. The App version comes from the resource archive, while patch state comes from the local service. A typical Windows installation separates the three files below.
 
@@ -202,10 +202,10 @@ Antigravity/
 
 1. **Location.** The launcher locates the nearby service. The tool looks for `app.asar` in the same installation and tries `app1.asar` if the first file is missing.
 2. **Version.** The reader checks the ASAR header and file boundaries before reading the root `package.json`. It does not unpack the whole app. The App minimum is `2.15.0`.
-3. **State.** The x64 build changed stack addressing in 2.42.0. ARM64 changed register allocation and instruction layout. Separate rules recognize the original and modified states of the local `hasValidAuth` check, alongside rules for earlier builds. An unknown desktop target stops the write.
+3. **State.** The x64 build changed stack addressing in 2.42.0. ARM64 changed register allocation and instruction layout. Separate rules recognize the original and modified states of the local `hasValidAuth` check, alongside rules for earlier builds. In 2.43.0 the signatures on other targets are unchanged; on ARM64 only the stack slot moved from `0x98` to `0xa8`, and that byte is matched as a range. An unknown desktop target stops the write.
 4. **Sample.** The built-in SHA-256 covers only the original Windows x64 service for 2.42.0. A matching hash with conflicting metadata returns `2`. This comparison does not verify a live digital signature or the whole installation.
 
-CLI 1.6.2 uses separate rules and combines the state of multiple matches within one `agy` file. An App report cannot establish CLI, IDE or extension compatibility.
+CLI 1.6.2/1.6.3 use separate rules and combine the state of multiple matches within one `agy` file. An App report cannot establish CLI, IDE or extension compatibility.
 
 <a name="restore"></a>
 

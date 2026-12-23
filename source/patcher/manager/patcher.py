@@ -130,11 +130,15 @@ MANAGER_GATE_ARM64 = Gate(
     desc="hasValidAuth=true (arm64)",
 )
 
+# 2.42+ arm64: same logical check moved to
+# `ldrb w4,[x3,#8] ; tbz w4,#0,skip ; ldp x4,x5,[sp,#0xNN] ; stp x4,x5,[x3,#0x60]`.
+# The stack slot (0x98 in 2.42, 0xa8 in 2.43) is wildcarded so minor frame
+# changes keep matching; only bit0 of hasValidAuth is forced to 1.
 MANAGER_GATE_ARM64_242 = Gate(
     rb"\x64\x20\x40\x39[\x04\x24\x44\x64\x84\xa4\xc4\xe4]..\x36"
-    rb"\xe4\x97\x49\xa9\x64\x14\x06\xa9",
+    rb"\xe4\x97[\x40-\x7f]\xa9\x64\x14\x06\xa9",
     rb"\x84\x00\x80\x52[\x04\x24\x44\x64\x84\xa4\xc4\xe4]..\x36"
-    rb"\xe4\x97\x49\xa9\x64\x14\x06\xa9",
+    rb"\xe4\x97[\x40-\x7f]\xa9\x64\x14\x06\xa9",
     b"\x84\x00\x80\x52",
     offset=0,
     desc="hasValidAuth=true (arm64, 2.42+)",

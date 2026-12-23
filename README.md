@@ -5,7 +5,7 @@
 
 <p align="center">
   <a href="https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Windows.exe"><img src="docs/assets/windows.svg" height="36" alt="Windows x64"></a>
-  <a href="https://github.com/MonsterNLite/open-antigravity-patcher/releases/tag/v1.4.0"><img src="docs/assets/release.svg" height="36" alt="Release 1.4.0"></a>
+  <a href="https://github.com/MonsterNLite/open-antigravity-patcher/releases/tag/v1.4.1"><img src="docs/assets/release.svg" height="36" alt="Release 1.4.1"></a>
   <a href="https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/SHA256SUMS.txt"><img src="docs/assets/sha256.svg" height="36" alt="SHA-256"></a>
   <a href="LICENSE"><img src="docs/assets/license.svg" height="36" alt="GPL-3.0"></a>
 </p>
@@ -13,7 +13,7 @@
 Open AG Patcher 是一款非官方开源工具，支持检查、修补和还原 **Antigravity App、IDE、CLI 与 VS Code 扩展** 的本地文件。
 
 > [!TIP]
-> **v1.4.0 支持四种界面语言。** 启动时会自动选择语言。要临时切换，请在主菜单输入 `13`。本版沿用 App **2.42.0** 与 CLI **1.6.2** 的识别规则。
+> **v1.4.1 兼容 App 2.43.0 与 CLI 1.6.3。** 界面支持四种语言，启动时自动选择；要临时切换，请在主菜单输入 `13`。App 2.42.0/2.43.0 与 CLI 1.6.2/1.6.3 均使用现有识别规则。
 
 [快速开始](#start) · [语言设置](#languages) · [检查结果](#check) · [菜单](#components) · [适配原理](#design) · [备份](#restore) · [排错](#faq) · [开发](#dev) · [署名](#credits)
 
@@ -161,8 +161,8 @@ Windows 读取当前用户的显示语言，macOS 按首选语言列表寻找支
 | 组件 | 本地目标 | 修补 / 还原 | 备份后缀 |
 | --- | --- | :---: | --- |
 | Antigravity IDE | `main.js` | `1` / `5` | `.bak` |
-| Antigravity App 2.42.0 | `language_server` | `2` / `6` | `.agybak` |
-| Antigravity CLI 1.6.2 | `agy` | `3` / `7` | `.agybak` |
+| Antigravity App 2.42.0 / 2.43.0 | `language_server` | `2` / `6` | `.agybak` |
+| Antigravity CLI 1.6.2 / 1.6.3 | `agy` | `3` / `7` | `.agybak` |
 | VS Code · Google Antigravity | `extension.js` + `~/.gemini/bin` | `4` / `8` | `.vscodebak` + `.agybak` |
 
 菜单 `9` 检查更新，`10` 打开本仓库，`11` 更换单个组件路径，`12` 查看项目信息，`13` 切换语言，`0` 退出。确认操作可输入 `y`、`yes`、`是` 或 `да`。
@@ -187,7 +187,7 @@ Linux      /opt/antigravity/resources/bin/language_server
 
 <a name="design"></a>
 
-## ⚙️ 2.42.0 适配原理
+## ⚙️ 2.42.0 / 2.43.0 适配原理
 
 App、IDE 和 CLI 独立发布。App 的版本来自资源包，补丁状态来自本地服务程序。以 Windows 安装为例，三个文件承担不同的职责。
 
@@ -202,10 +202,10 @@ Antigravity/
 
 1. **定位。** 启动器只用于寻找相邻的服务程序。工具在同一份安装中读取 `app.asar`，缺失时再查找 `app1.asar`。
 2. **版本。** 工具先验证 ASAR 目录长度和文件边界，再读取根目录的 `package.json`。无需解包整个应用。App 的最低版本为 `2.15.0`。
-3. **状态。** 2.42.0 的 x64 构建改变了栈寻址方式，ARM64 构建改变了寄存器分配与指令布局。工具分别识别本地 `hasValidAuth` 判断的原始和已修改状态，并保留旧版规则。无法确定目标时，桌面版会停止写入。
+3. **状态。** 2.42.0 的 x64 构建改变了栈寻址方式，ARM64 构建改变了寄存器分配与指令布局。工具分别识别本地 `hasValidAuth` 判断的原始和已修改状态，并保留旧版规则。2.43.0 其他架构签名不变；ARM64 仅栈槽由 `0x98` 变为 `0xa8`，该字节已改为范围匹配。无法确定目标时，桌面版会停止写入。
 4. **样本。** 目前只有 Windows x64 的 2.42.0 原始服务程序有内置 SHA-256 记录。如果摘要匹配但版本冲突，`--check` 返回 `2`。工具不会实时验证数字签名或检查整个安装目录。
 
-CLI 1.6.2 使用独立的识别规则。它会汇总同一 `agy` 文件中识别出的多项状态。桌面版的 `--check` 结果不能判断 CLI、IDE 或扩展是否兼容。
+CLI 1.6.2/1.6.3 使用独立的识别规则。它会汇总同一 `agy` 文件中识别出的多项状态。桌面版的 `--check` 结果不能判断 CLI、IDE 或扩展是否兼容。
 
 <a name="restore"></a>
 

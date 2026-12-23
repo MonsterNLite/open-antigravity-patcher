@@ -34,6 +34,10 @@ class ManagerGateTests(unittest.TestCase):
             bytes.fromhex("64204039a4010036e49749a9641406a9"),
             bytes.fromhex("84008052"),
         ),
+        "arm64-2.43": (
+            bytes.fromhex("64204039a4010036e4974aa9641406a9"),
+            bytes.fromhex("84008052"),
+        ),
     }
 
     def test_new_manager_gates_roundtrip(self):

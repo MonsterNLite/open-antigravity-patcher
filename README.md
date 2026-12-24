@@ -1,7 +1,37 @@
 <a name="top"></a>
-<p align="center"><strong>简体中文</strong> &nbsp;·&nbsp; <a href="docs/README.zh-TW.md">繁體中文</a> &nbsp;·&nbsp; <a href="docs/README.en.md">English</a> &nbsp;·&nbsp; <a href="docs/README.ru.md">Русский</a></p>
 
-<h1 align="center"><img src="docs/assets/banner.svg" width="100%" alt="Open AG Patcher"></h1>
+<p align="center">
+  <strong>简体中文</strong> &nbsp;&middot;&nbsp;
+  <a href="docs/README.zh-TW.md">繁體中文</a> &nbsp;&middot;&nbsp;
+  <a href="docs/README.en.md">English</a> &nbsp;&middot;&nbsp;
+  <a href="docs/README.ru.md">Русский</a>
+</p>
+
+<h1 align="center">
+  <img src="docs/assets/banner.svg" width="100%" alt="Open AG Patcher">
+</h1>
+
+<p align="center">
+  <a href="https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest">
+    <img src="https://img.shields.io/github/v/release/MonsterNLite/open-antigravity-patcher?style=for-the-badge&color=0b1433&label=RELEASE" alt="Latest Release">
+  </a>
+  <a href="https://github.com/MonsterNLite/open-antigravity-patcher/releases">
+    <img src="https://img.shields.io/github/downloads/MonsterNLite/open-antigravity-patcher/total?style=for-the-badge&color=2854ad&label=TOTAL%20DOWNLOADS" alt="Total Downloads">
+  </a>
+  <a href="https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest">
+    <img src="https://img.shields.io/github/downloads/MonsterNLite/open-antigravity-patcher/latest/total?style=for-the-badge&color=0d9488&label=LATEST%20DOWNLOADS" alt="Latest Release Downloads">
+  </a>
+  <a href="https://github.com/MonsterNLite/open-antigravity-patcher/stargazers">
+    <img src="https://img.shields.io/github/stars/MonsterNLite/open-antigravity-patcher?style=for-the-badge&color=1e293b&label=STARS" alt="GitHub Stars">
+  </a>
+  <a href="LICENSE">
+    <img src="https://img.shields.io/github/license/MonsterNLite/open-antigravity-patcher?style=for-the-badge&color=0f172a&label=LICENSE" alt="GPL-3.0 License">
+  </a>
+</p>
+
+<p align="center">
+  <strong>非官方开源本地维护工具</strong> &mdash; 检查、修补与还原 <strong>Antigravity App / IDE / CLI / VS Code 扩展</strong>
+</p>
 
 <p align="center">
   <a href="https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Windows.exe"><img src="docs/assets/windows.svg" height="36" alt="Windows x64"></a>
@@ -10,36 +40,111 @@
   <a href="LICENSE"><img src="docs/assets/license.svg" height="36" alt="GPL-3.0"></a>
 </p>
 
-Open AG Patcher 是一款非官方开源工具，支持检查、修补和还原 **Antigravity App、IDE、CLI 与 VS Code 扩展** 的本地文件。
-
 > [!TIP]
-> **v1.4.1 兼容 App 2.43.1 与 CLI 1.6.3。** 界面支持四种语言，启动时自动选择；要临时切换，请在主菜单输入 `13`。App 2.42.0–2.43.1 与 CLI 1.6.2/1.6.3 均使用现有识别规则。
+> **当前最新稳定版 `v1.4.1` 兼容 Antigravity App `2.42.0–2.43.1` 与 CLI `1.6.2 / 1.6.3`。** 2.43.1 全部六个官方构建（Windows / Linux / macOS × x64 / ARM64）均已实测通过现有识别规则。界面内置四语支持，启动自动检测，主菜单输入 `13` 可临时切换。
 
-[快速开始](#start) · [语言设置](#languages) · [检查结果](#check) · [菜单](#components) · [适配原理](#design) · [备份](#restore) · [排错](#faq) · [开发](#dev) · [署名](#credits)
+<p align="center">
+  <a href="#downloads">下载地址</a> &nbsp;&middot;&nbsp;
+  <a href="#releases">现存版本与下载量</a> &nbsp;&middot;&nbsp;
+  <a href="#verify">校验与源码运行</a> &nbsp;&middot;&nbsp;
+  <a href="#languages">语言设置</a> &nbsp;&middot;&nbsp;
+  <a href="#check">检查结果</a> &nbsp;&middot;&nbsp;
+  <a href="#components">组件与菜单</a> &nbsp;&middot;&nbsp;
+  <a href="#design">适配原理</a> &nbsp;&middot;&nbsp;
+  <a href="#restore">备份与还原</a> &nbsp;&middot;&nbsp;
+  <a href="#faq">排错</a> &nbsp;&middot;&nbsp;
+  <a href="#dev">开发</a> &nbsp;&middot;&nbsp;
+  <a href="#credits">许可</a>
+</p>
 
-<a name="start"></a>
+---
 
-## 🚀 快速开始
+<a name="downloads"></a>
 
-### [下载最新稳定版](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest)
+## 下载地址 · 最新稳定版 `v1.4.1`
 
-安装包和便携版任选一种，都已包含 Python。在 Linux 上运行 `uname -m` 查看处理器，`arm64` 或 `aarch64` 选 ARM64，`x86_64` 选 x64。
+安装包与便携版均已内含 Python，任选其一即可。Linux 下运行 `uname -m` 确认架构：`x86_64` 选 x64，`arm64` / `aarch64` 选 ARM64（需要 glibc 2.35 或更高版本）。
 
-| 系统 | 处理器 | 安装包 | 便携版 |
-| --- | --- | --- | --- |
-| Windows | x64 | [MSI](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Windows_x64.msi) | [EXE](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Windows.exe) |
-| macOS | Apple Silicon + Intel | [PKG](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_macOS_universal2.pkg) | [tar.gz](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_macOS_universal2.tar.gz) |
-| Linux | x64 | [DEB](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Linux_x64.deb) | [tar.gz](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Linux_x64.tar.gz) |
-| Linux | ARM64 | [DEB](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Linux_arm64.deb) | [tar.gz](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Linux_arm64.tar.gz) |
+| 系统 | 处理器 | 安装包 | 便携版 | 校验文件 |
+| --- | --- | --- | --- | --- |
+| Windows | x64 | [Open_AG_Patcher_Windows_x64.msi](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Windows_x64.msi)（9.25 MiB） | [Open_AG_Patcher_Windows.exe](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Windows.exe)（9.31 MiB） | [SHA256SUMS.txt](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/SHA256SUMS.txt) |
+| macOS | Apple Silicon + Intel | [Open_AG_Patcher_macOS_universal2.pkg](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_macOS_universal2.pkg)（15.57 MiB） | [Open_AG_Patcher_macOS_universal2.tar.gz](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_macOS_universal2.tar.gz)（15.57 MiB） | 同上 |
+| Linux | x64 | [Open_AG_Patcher_Linux_x64.deb](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Linux_x64.deb)（22.42 MiB） | [Open_AG_Patcher_Linux_x64.tar.gz](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Linux_x64.tar.gz)（22.55 MiB） | 同上 |
+| Linux | ARM64 | [Open_AG_Patcher_Linux_arm64.deb](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Linux_arm64.deb)（21.50 MiB） | [Open_AG_Patcher_Linux_arm64.tar.gz](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/Open_AG_Patcher_Linux_arm64.tar.gz)（21.62 MiB） | 同上 |
 
-Windows 安装 MSI 后从开始菜单启动。macOS 的 PKG 会安装 `/usr/local/bin/open-ag-patcher`，Linux 的 DEB 会安装 `/usr/bin/open-ag-patcher`。安装后在终端运行 `open-ag-patcher --version`。如果选择压缩包，解压后运行 `./open-ag-patcher --version`。Linux 版本需要 glibc 2.35 或更高版本。
+- **固定入口**：[最新稳定版页面](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest) · [全部发布版本](https://github.com/MonsterNLite/open-antigravity-patcher/releases) · [v1.4.1 源码压缩包](https://github.com/MonsterNLite/open-antigravity-patcher/archive/refs/tags/v1.4.1.zip)
+- **安装路径**：Windows MSI 安装后从开始菜单启动；macOS PKG 安装到 `/usr/local/bin/open-ag-patcher`；Linux DEB 安装到 `/usr/bin/open-ag-patcher`。安装后执行 `open-ag-patcher --version`；便携包解压后执行 `./open-ag-patcher --version`。
+- **签名说明**：Windows 安装包未进行代码签名；macOS 安装包未签名且未通过 Apple 公证，运行前请务必核对 `SHA256SUMS.txt`。
 
-请用同一版本的 [SHA256SUMS.txt](https://github.com/MonsterNLite/open-antigravity-patcher/releases/latest/download/SHA256SUMS.txt) 核对文件名和摘要。macOS 用 `shasum -a 256 文件名`，Linux 用 `sha256sum 文件名`。Windows 安装包未签名，macOS 安装包未签名且未通过 Apple 公证。
+---
 
-### Windows 便携版校验示例 · v1.4.0
+<a name="releases"></a>
 
-1. 从 [v1.4.0 发布页](https://github.com/MonsterNLite/open-antigravity-patcher/releases/tag/v1.4.0) 下载 [Windows x64 程序](https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.0/Open_AG_Patcher_Windows.exe) 和 [SHA256SUMS.txt](https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.0/SHA256SUMS.txt)，放进同一个文件夹。
-2. 在该文件夹中打开 PowerShell。下面的命令会比较哈希值，结果应为 `True`。若显示 `False`，请停止运行并重新下载同一版本的两个文件。
+## 现存版本与下载量统计
+
+> [!NOTE]
+> 上方和下方表格中的 **Shields.io 徽章实时读取 GitHub API**，会自动更新。各文件明细中的数字与文件大小采集自 `2026-12-24` 的发布快照（累计下载 **149** 次）。
+
+| 版本 | 发布日期 | 状态 | 适配与主要变化 | 实时下载量 | 快照 |
+| --- | :---: | :---: | --- | :---: | :---: |
+| [**v1.4.1**](https://github.com/MonsterNLite/open-antigravity-patcher/releases/tag/v1.4.1) | 2026-12-23 | 最新稳定版 | 适配 App `2.42.0–2.43.1`（ARM64 栈槽范围匹配）与 CLI `1.6.2/1.6.3`；四语界面 | ![v1.4.1 downloads](https://img.shields.io/github/downloads/MonsterNLite/open-antigravity-patcher/v1.4.1/total?style=flat-square&color=0d9488&label=dl) | **120** |
+| [**v1.4.0**](https://github.com/MonsterNLite/open-antigravity-patcher/releases/tag/v1.4.0) | 2026-12-22 | 历史版本 | 新增简繁中文 / 英语 / 俄语界面与系统语言检测，首次提供全平台安装包 | ![v1.4.0 downloads](https://img.shields.io/github/downloads/MonsterNLite/open-antigravity-patcher/v1.4.0/total?style=flat-square&color=2854ad&label=dl) | **26** |
+| [**v1.3.9**](https://github.com/MonsterNLite/open-antigravity-patcher/releases/tag/v1.3.9) | 2026-12-22 | 历史版本 | 适配 App `2.42.0` 与 CLI `1.6.2`，加入 `--check` 只读检查与备份保护 | ![v1.3.9 downloads](https://img.shields.io/github/downloads/MonsterNLite/open-antigravity-patcher/v1.3.9/total?style=flat-square&color=475569&label=dl) | **3** |
+
+<details>
+<summary><strong>展开 v1.4.1 全部附件直链与分文件下载量（快照：120 次）</strong></summary>
+
+| 文件名 | 大小 | 下载量（快照） | 直链地址 |
+| --- | ---: | ---: | --- |
+| `Open_AG_Patcher_Windows.exe` | 9.31 MiB | 63 | https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.1/Open_AG_Patcher_Windows.exe |
+| `Open_AG_Patcher_Windows_x64.msi` | 9.25 MiB | 9 | https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.1/Open_AG_Patcher_Windows_x64.msi |
+| `Open_AG_Patcher_macOS_universal2.pkg` | 15.57 MiB | 5 | https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.1/Open_AG_Patcher_macOS_universal2.pkg |
+| `Open_AG_Patcher_macOS_universal2.tar.gz` | 15.57 MiB | 3 | https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.1/Open_AG_Patcher_macOS_universal2.tar.gz |
+| `Open_AG_Patcher_Linux_x64.deb` | 22.42 MiB | 2 | https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.1/Open_AG_Patcher_Linux_x64.deb |
+| `Open_AG_Patcher_Linux_x64.tar.gz` | 22.55 MiB | 2 | https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.1/Open_AG_Patcher_Linux_x64.tar.gz |
+| `Open_AG_Patcher_Linux_arm64.deb` | 21.50 MiB | 1 | https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.1/Open_AG_Patcher_Linux_arm64.deb |
+| `Open_AG_Patcher_Linux_arm64.tar.gz` | 21.62 MiB | 1 | https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.1/Open_AG_Patcher_Linux_arm64.tar.gz |
+| `SHA256SUMS.txt` | 795 B | 34 | https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.1/SHA256SUMS.txt |
+
+</details>
+
+<details>
+<summary><strong>展开 v1.4.0 全部附件直链与分文件下载量（快照：26 次）</strong></summary>
+
+| 文件名 | 大小 | 下载量（快照） | 直链地址 |
+| --- | ---: | ---: | --- |
+| `Open_AG_Patcher_Windows.exe` | 9.50 MiB | 7 | https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.0/Open_AG_Patcher_Windows.exe |
+| `Open_AG_Patcher_Windows_x64.msi` | 9.25 MiB | 3 | https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.0/Open_AG_Patcher_Windows_x64.msi |
+| `Open_AG_Patcher_macOS_universal2.pkg` | 15.58 MiB | 2 | https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.0/Open_AG_Patcher_macOS_universal2.pkg |
+| `Open_AG_Patcher_macOS_universal2.tar.gz` | 15.57 MiB | 1 | https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.0/Open_AG_Patcher_macOS_universal2.tar.gz |
+| `Open_AG_Patcher_Linux_x64.deb` | 22.42 MiB | 5 | https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.0/Open_AG_Patcher_Linux_x64.deb |
+| `Open_AG_Patcher_Linux_x64.tar.gz` | 22.55 MiB | 2 | https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.0/Open_AG_Patcher_Linux_x64.tar.gz |
+| `Open_AG_Patcher_Linux_arm64.deb` | 21.50 MiB | 2 | https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.0/Open_AG_Patcher_Linux_arm64.deb |
+| `Open_AG_Patcher_Linux_arm64.tar.gz` | 21.62 MiB | 1 | https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.0/Open_AG_Patcher_Linux_arm64.tar.gz |
+| `SHA256SUMS.txt` | 795 B | 3 | https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.0/SHA256SUMS.txt |
+
+</details>
+
+<details>
+<summary><strong>展开 v1.3.9 全部附件直链与分文件下载量（快照：3 次）</strong></summary>
+
+| 文件名 | 大小 | 下载量（快照） | 直链地址 |
+| --- | ---: | ---: | --- |
+| `Open_AG_Patcher_Windows.exe` | 9.45 MiB | 2 | https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.3.9/Open_AG_Patcher_Windows.exe |
+| `SHA256SUMS.txt` | 94 B | 1 | https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.3.9/SHA256SUMS.txt |
+
+</details>
+
+---
+
+<a name="verify"></a>
+
+## 校验与快速上手
+
+### Windows 便携版校验示例 · `v1.4.1`
+
+1. 从 [v1.4.1 发布页](https://github.com/MonsterNLite/open-antigravity-patcher/releases/tag/v1.4.1) 下载 [Open_AG_Patcher_Windows.exe](https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.1/Open_AG_Patcher_Windows.exe) 与 [SHA256SUMS.txt](https://github.com/MonsterNLite/open-antigravity-patcher/releases/download/v1.4.1/SHA256SUMS.txt)，放在同一目录。
+2. 在该目录打开 PowerShell 执行以下校验，结果应为 `True`；若为 `False`，请停止运行并重新下载同一版本的两个文件。
 
 ```powershell
 $file = 'Open_AG_Patcher_Windows.exe'
@@ -47,22 +152,22 @@ $entry = Get-Content -LiteralPath .\SHA256SUMS.txt | Where-Object { ($_ -split '
 (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -eq ($entry -split '\s+')[0]
 ```
 
-3. 校验通过后，先运行桌面版只读检查，查看目标和退出码。无需关闭 App 或申请管理员权限。
+3. macOS 使用 `shasum -a 256 文件名`，Linux 使用 `sha256sum 文件名` 对照 `SHA256SUMS.txt`。校验通过后，先执行只读检查（无需关闭 App 或申请管理员权限）：
 
 ```powershell
 .\Open_AG_Patcher_Windows.exe --check
 $LASTEXITCODE
 ```
 
-本次提供的 EXE 是 **Windows x64** 构建，未进行代码签名。这里校验的是补丁工具本身。`--check` 输出的 SHA-256 则对应本机 App 的服务程序，两个值用途不同。
+这里校验的是补丁工具本身；`--check` 输出的 SHA-256 对应本机 App 的 `language_server` 服务程序，二者用途不同。
 
 <details>
-<summary><strong>从源码运行 · Windows、macOS、Linux</strong></summary>
+<summary><strong>从源码运行（Windows / macOS / Linux）</strong></summary>
 
-需要 Python 3 和 `packaging`。以下示例使用虚拟环境，不需要激活脚本。也可以下载 [v1.4.0 源码压缩包](https://github.com/MonsterNLite/open-antigravity-patcher/archive/refs/tags/v1.4.0.zip)，解压后直接从项目根目录执行对应系统的命令。
+需要 Python 3 和 `packaging`。也可以直接下载 [v1.4.1 源码压缩包](https://github.com/MonsterNLite/open-antigravity-patcher/archive/refs/tags/v1.4.1.zip) 解压运行。
 
 ```bash
-git clone --branch v1.4.0 --depth 1 https://github.com/MonsterNLite/open-antigravity-patcher.git
+git clone --branch v1.4.1 --depth 1 https://github.com/MonsterNLite/open-antigravity-patcher.git
 cd open-antigravity-patcher
 ```
 
@@ -83,15 +188,17 @@ python3 -m venv .venv
 echo $?
 ```
 
-后文的 `python` 指安装了依赖的 Python 解释器。可以用 `python source/main.py --help` 查看帮助，或用 `--version` 显示补丁工具的版本。
+使用 `python source/main.py --help` 查看帮助，`--version` 显示工具版本。
 
 </details>
 
+---
+
 <a name="languages"></a>
 
-## 🌐 语言设置
+## 语言设置
 
-页首链接用于切换 README。**程序界面**会按下表选择语言。切换界面不会修改系统设置、目标路径或备份。
+页首链接用于切换 README。**程序界面**按下表自动选择，切换界面不会修改系统设置、目标路径或备份。
 
 | 语言 | `--lang` | 可识别的系统语言示例 |
 | --- | --- | --- |
@@ -100,7 +207,7 @@ echo $?
 | English | `en` | `en-US` · `en-GB` |
 | Русский | `ru` | `ru-RU` · `ru_RU.UTF-8` |
 
-**优先顺序**为命令行 `--lang` → 环境变量 `AGP_LANG` → 系统语言 → 英语。显式指定 `--lang auto` 会忽略环境变量，重新检测系统语言。
+**优先级**：命令行 `--lang` &rarr; 环境变量 `AGP_LANG` &rarr; 系统语言 &rarr; 英语。显式传入 `--lang auto` 会忽略环境变量并重新检测系统语言。
 
 ```powershell
 .\Open_AG_Patcher_Windows.exe --lang zh-TW --check
@@ -113,28 +220,30 @@ python source/main.py --lang=zh-CN --check
 python source/main.py --lang auto --check
 ```
 
-在主菜单选择 **13**，然后输入 `1` 跟随系统、`2` 简体中文、`3` 繁體中文、`4` English 或 `5` Русский。`0` 取消。菜单选择只对本次运行有效。
+在主菜单输入 **`13`**，可选择 `1` 跟随系统、`2` 简体中文、`3` 繁體中文、`4` English 或 `5` Русский（`0` 取消，仅对本次运行有效）。
 
 <details>
-<summary>如何检测系统语言和设置终端偏好</summary>
+<summary>系统语言检测规则与终端环境变量设置</summary>
 
-Windows 读取当前用户的显示语言，macOS 按首选语言列表寻找支持的选项，Linux 依次查看 `LC_ALL`、`LC_MESSAGES`、`LANGUAGE` 和 `LANG`。中文标签同时包含书写系统和地区时，`Hans` 或 `Hant` 优先。
+Windows 读取当前用户的显示语言；macOS 按首选语言列表匹配；Linux 依次检查 `LC_ALL`、`LC_MESSAGES`、`LANGUAGE` 和 `LANG`。中文标签同时包含书写系统与地区时，`Hans` / `Hant` 优先。
 
-在当前 PowerShell 窗口执行 `$env:AGP_LANG = "ru"`，或在 Bash 中使用 `export AGP_LANG=en`。之后启动的进程会继承该偏好。若想恢复自动选择，使用 `--lang auto` 或新开终端。
+在当前 PowerShell 会话执行 `$env:AGP_LANG = "ru"`，或在 Bash 中执行 `export AGP_LANG=en`，之后启动的进程会继承该偏好。恢复自动检测请用 `--lang auto` 或新开终端。
 
 </details>
 
+---
+
 <a name="check"></a>
 
-## 🔎 读懂检查结果
+## 读懂检查结果
 
-`--check` 只检查 **App 桌面版**。如果有多个安装副本，可以传入一个目录、启动器、ASAR 文件或服务程序。路径无效时检查会停止，不会改查其他安装。
+`--check` 仅检查 **App 桌面版**。存在多个安装副本时，可传入目录、启动器、`app.asar` 或服务程序路径；显式路径无效时检查会直接停止，不会改查其他安装。
 
 ```powershell
 .\Open_AG_Patcher_Windows.exe --check "$env:LOCALAPPDATA\Programs\antigravity\Antigravity.exe"
 ```
 
-下面是一个**合成样本**的报告节选。工具能读出版本，但无法识别服务程序，因此返回 `2`。这时应保留原文件和备份。
+以下是**合成样本**的输出节选（能读出版本，但无法识别服务程序，因此返回 `2`，此时应保留原文件和备份）：
 
 ```text
 ─ ANTIGRAVITY APP（只读检查） ───────────────────────────────
@@ -144,33 +253,33 @@ Windows 读取当前用户的显示语言，macOS 按首选语言列表寻找支
 比对:    无匹配的已验证样本
 ```
 
-| 退出码 | 检查结果 | 接下来怎么做 |
+| 退出码 | 含义 | 处理建议 |
 | :---: | --- | --- |
-| `0` | 版本达到最低要求，且补丁状态可识别 | 查看状态是已修改还是未修改。已修改的文件无需重复处理 |
-| `1` | 找不到服务程序、文件不可读或摘要计算失败 | 检查路径和读取权限 |
-| `2` | 版本过低、未知或冲突，状态不明，或参数无效 | 核对命令，等更新完成，再检查同一目录 |
+| `0` | 版本达标，且补丁状态可识别 | 查看当前是已修改还是未修改；已修改文件无需重复处理 |
+| `1` | 找不到服务程序、文件不可读或摘要计算失败 | 检查目标路径和读取权限 |
+| `2` | 版本过低、未知或冲突，状态不明，或参数无效 | 核对命令，等待更新完成后再检查同一目录 |
 
-`--check --help` 也会返回 `0`，此时只显示用法。**未命中样本库**与**无法识别补丁状态**是两种不同的结果。只要版本和状态通过检查，没有匹配的摘要也可以返回 `0`。
+`--check --help` 也返回 `0`（仅显示用法）。**未命中样本库**与**无法识别补丁状态**是两回事：只要版本和补丁状态通过校验，即使没有匹配摘要也返回 `0`。
+
+---
 
 <a name="components"></a>
 
-## 🧭 组件与菜单
+## 组件与菜单
 
-直接启动 EXE 或运行 `python source/main.py` 进入交互模式。Windows 可能弹出 UAC 提示，macOS 和 Linux 可能询问是否用 `sudo` 重启。进入主菜单时，工具会向 GitHub 查询新版本。只读检查、帮助和版本查询均跳过这些步骤。
+直接启动 EXE 或执行 `python source/main.py` 进入交互模式。Windows 可能弹出 UAC，macOS / Linux 可能询问 `sudo` 重启；进入主菜单时会向 GitHub 检查更新。只读检查、`--help` 与 `--version` 均跳过这些步骤。
 
 | 组件 | 本地目标 | 修补 / 还原 | 备份后缀 |
 | --- | --- | :---: | --- |
 | Antigravity IDE | `main.js` | `1` / `5` | `.bak` |
-| Antigravity App 2.42.0–2.43.1 | `language_server` | `2` / `6` | `.agybak` |
-| Antigravity CLI 1.6.2 / 1.6.3 | `agy` | `3` / `7` | `.agybak` |
+| Antigravity App `2.42.0–2.43.1` | `language_server` | `2` / `6` | `.agybak` |
+| Antigravity CLI `1.6.2 / 1.6.3` | `agy` | `3` / `7` | `.agybak` |
 | VS Code · Google Antigravity | `extension.js` + `~/.gemini/bin` | `4` / `8` | `.vscodebak` + `.agybak` |
 
-菜单 `9` 检查更新，`10` 打开本仓库，`11` 更换单个组件路径，`12` 查看项目信息，`13` 切换语言，`0` 退出。确认操作可输入 `y`、`yes`、`是` 或 `да`。
+其他菜单项：`9` 检查更新，`10` 打开本仓库，`11` 更换单个组件路径，`12` 查看项目信息，`13` 切换语言，`0` 退出。确认操作接受 `y`、`yes`、`是` 或 `да`。
 
 <details>
 <summary><strong>自动定位规则与常见安装路径</strong></summary>
-
-以下为路径示例，实际位置取决于安装方式。
 
 ```text
 Windows    %LOCALAPPDATA%\Programs\antigravity\resources\bin\language_server.exe
@@ -178,18 +287,20 @@ macOS      /Applications/Antigravity.app/Contents/Resources/bin/language_server
 Linux      /opt/antigravity/resources/bin/language_server
 ```
 
-- **App** 会合并指向同一文件的路径，优先选可读版本号较高的安装，版本相同时比较修改时间。
-- **IDE** 在当前目录查找 `main.js`，并支持 Windows 注册表、macOS 应用包和 Linux 安装目录。注册表或包管理器版本按 `2.5.5` 比较，macOS 和 Linux 的 `package.json` 版本按 `1.107.0` 比较。
-- **CLI** 搜索 `PATH`、常见程序目录和 Windows Scoop 目录。Linux 与 macOS 还会检查当前目录。若有多个 `agy`，请按修改时间核对自动选择的路径。
-- **VS Code** 会查找 `VSCODE_EXTENSIONS`、标准版、Insiders、OSS 和远程扩展目录。扩展脚本与它下载的程序要分别定位，后者可能叫 `antigravity` 或 `agy`。
+- **App**：合并指向同一文件的路径，优先选择可读版本号较高的安装，版本相同时比较修改时间。
+- **IDE**：在当前目录查找 `main.js`，并支持 Windows 注册表、macOS 应用包与 Linux 安装目录。注册表/包管理器版本按 `2.5.5` 比较，macOS/Linux 的 `package.json` 版本按 `1.107.0` 比较。
+- **CLI**：搜索 `PATH`、常见程序目录与 Windows Scoop 目录（Linux / macOS 额外检查当前目录）。存在多个 `agy` 时，按修改时间核对自动选中路径。
+- **VS Code**：查找 `VSCODE_EXTENSIONS`、标准版、Insiders、OSS 与远程扩展目录。扩展脚本与下载的二进制（`antigravity` 或 `agy`）分别定位。
 
 </details>
 
+---
+
 <a name="design"></a>
 
-## ⚙️ 2.42.0–2.43.1 适配原理
+## `2.42.0–2.43.1` 适配原理
 
-App、IDE 和 CLI 独立发布。App 的版本来自资源包，补丁状态来自本地服务程序。以 Windows 安装为例，三个文件承担不同的职责。
+App、IDE 和 CLI 独立发布。App 的版本来自资源包，补丁状态来自本地服务程序：
 
 ```text
 Antigravity/
@@ -200,66 +311,70 @@ Antigravity/
         └── language_server.exe
 ```
 
-1. **定位。** 启动器只用于寻找相邻的服务程序。工具在同一份安装中读取 `app.asar`，缺失时再查找 `app1.asar`。
-2. **版本。** 工具先验证 ASAR 目录长度和文件边界，再读取根目录的 `package.json`。无需解包整个应用。App 的最低版本为 `2.15.0`。
-3. **状态。** 2.42.0 的 x64 构建改变了栈寻址方式，ARM64 构建改变了寄存器分配与指令布局。工具分别识别本地 `hasValidAuth` 判断的原始和已修改状态，并保留旧版规则。2.43.0 其他架构签名不变；ARM64 仅栈槽由 `0x98` 变为 `0xa8`，该字节已改为范围匹配。2.43.1 全部六个官方构建签名与 2.43.0 一致（ARM64 栈槽仍为 `0xa8`）。无法确定目标时，桌面版会停止写入。
-4. **样本。** 目前只有 Windows x64 的 2.42.0 原始服务程序有内置 SHA-256 记录。如果摘要匹配但版本冲突，`--check` 返回 `2`。工具不会实时验证数字签名或检查整个安装目录。
+1. **定位**：启动器仅用于寻找相邻服务程序；工具在同一份安装中读取 `app.asar`（缺失时回退到 `app1.asar`）。
+2. **版本**：先验证 ASAR 目录长度与文件边界，再读取根目录 `package.json`，无需解包整个应用。App 最低版本为 `2.15.0`。
+3. **状态**：`2.42.0` 的 x64 构建改变了栈寻址方式，ARM64 构建改变了寄存器分配与指令布局；工具分别识别 `hasValidAuth` 检查的原始与已修改状态，并保留旧版规则。`2.43.0` 其他架构签名不变，ARM64 仅栈槽由 `0x98` 变为 `0xa8`（已改为范围匹配 `[\x40-\x7f]`）。`2.43.1` 全部六个官方构建签名与 `2.43.0` 一致（ARM64 栈槽仍为 `0xa8`）。无法确定目标时停止写入。
+4. **样本**：内置 `VERIFIED_BUILDS` SHA-256 当前仅收录 Windows x64 `2.42.0` 原始服务程序（经 Authenticode 校验）。摘要命中但版本冲突时 `--check` 返回 `2`。工具不会实时验证数字签名或扫描整个安装目录。
 
-CLI 1.6.2/1.6.3 使用独立的识别规则。它会汇总同一 `agy` 文件中识别出的多项状态。桌面版的 `--check` 结果不能判断 CLI、IDE 或扩展是否兼容。
+CLI `1.6.2 / 1.6.3` 使用独立的识别规则，会汇总同一 `agy` 文件中的多项状态。桌面版 `--check` 结果不代表 CLI、IDE 或扩展的兼容性。
+
+---
 
 <a name="restore"></a>
 
-## 🛟 备份与还原
+## 备份与还原
 
 > [!IMPORTANT]
-> 只在有权维护的设备上操作。写入或还原前，保存工作并关闭对应应用。这里的备份只包含目标文件，聊天记录、设置和项目文件需要另行备份。
+> 请仅在有权维护的设备上操作。写入或还原前保存工作并关闭对应应用。工具备份仅包含目标文件，聊天记录、设置与项目文件请另行备份。
 
-1. **核对路径。** 以桌面版为例，先看 `--check` 的目标路径和备份状态。Windows 下的备份通常与原文件相邻，名为 `language_server.exe.agybak`。
-2. **保留需要的旧版本。** App 更新后，再次写入可能刷新同名备份。请提前将要保留的旧副本另存一份。
-3. **按组件还原。** 在菜单里选择对应的还原项。App 会核对当前文件和备份能否分别识别为同一规则下的已修改与原始状态。确认备份可用后再继续。
-4. **再次检查。** 还原桌面版后重新运行 `--check`。若拒绝还原，请保留两个文件，并使用[官方安装程序](https://antigravity.google/download)修复安装。
+1. **核对路径**：先运行 `--check` 确认目标路径与备份状态（Windows 下通常为相邻的 `language_server.exe.agybak`）。
+2. **保留旧副本**：App 更新后再次写入可能刷新同名备份，需要保留的旧副本请提前另存。
+3. **按组件还原**：在菜单中选择对应还原项。App 会核对当前文件与备份是否分别匹配同一规则下的“已修改”与“原始”状态。
+4. **再次验证**：还原后重跑 `--check`。若被拒绝还原，请保留两个文件并使用[官方安装程序](https://antigravity.google/download)修复。
 
 <details>
-<summary>为什么备份存在且大小相同，仍无法还原？</summary>
+<summary>为什么备份存在且大小相同，仍可能被拒绝还原？</summary>
 
-Windows 和 Linux 还会比较修改位置以及修改范围外的所有字节。更新后的程序和旧备份可能大小相同、内容不同。macOS 的本地重新签名可能改变其他区域，因此不执行这项完整比较。还原桌面版不接受目录或符号链接。
+Windows 和 Linux 会逐块比较补丁位置及修改范围之外的全部字节；更新后的程序与旧备份可能大小相同但内容不同。macOS 因本地重签名可能改动其他区域，不执行该全量比较。桌面版还原不接受目录或符号链接。
 
 </details>
 
-**还原前请留意其他文件。** IDE 写入成功后会清理编译缓存。macOS 和 Linux 上的 CLI 可能另存一份到 `~/.local/bin/agy` 并覆盖同名文件。VS Code 的脚本与下载的程序各有一份备份。请分别核对这些路径。
+**其他衍生文件提醒**：IDE 写入成功后会清理编译缓存；macOS / Linux 上的 CLI 可能另存一份到 `~/.local/bin/agy` 并覆盖同名文件；VS Code 扩展脚本与下载程序各有一份备份，请分别核对。
+
+---
 
 <a name="faq"></a>
 
-## 🧰 常见问题
+## 常见问题
 
 | 现象 | 建议 |
 | --- | --- |
-| 找到 IDE，找不到 App | 两者单独安装。请指定 App 启动器，避免传入 `main.js` 或 `agy.exe` |
-| 窗口一闪而过 | 在 PowerShell 中运行 `--help` 或 `--check`，保留输出和退出码 |
-| 界面语言与预期不符 | 检查 `AGP_LANG`，用 `--lang auto --help` 查看自动选择结果。文件名和系统错误可能保留原文 |
-| macOS 报 `Operation not permitted` | 退出应用并核对目录权限。需要重新签名时检查是否安装 Xcode 命令行工具 |
-| VS Code 只找到一个文件 | 确认扩展已安装并运行过一次，在菜单 `11` 中分别核对扩展脚本与程序路径 |
-| GitHub 更新检查失败 | 检查本机网络，或直接查看[发布历史](https://github.com/MonsterNLite/open-antigravity-patcher/releases)。本地检查可离线运行 |
+| 找到 IDE，找不到 App | 两者独立安装，请传入 App 启动器，不要传入 `main.js` 或 `agy.exe` |
+| 窗口一闪而过 | 在 PowerShell 中执行 `--help` 或 `--check`，保留输出与退出码 |
+| 界面语言与预期不符 | 检查 `AGP_LANG`，使用 `--lang auto --help` 查看自动检测结果 |
+| macOS 报 `Operation not permitted` | 退出应用并检查目录权限；重签名需确认已安装 Xcode 命令行工具 |
+| VS Code 只找到一个文件 | 确认扩展已安装并运行过一次，在菜单 `11` 中分别核对脚本与程序路径 |
+| GitHub 更新检查失败 | 检查网络或直接访问[发布历史](https://github.com/MonsterNLite/open-antigravity-patcher/releases)；本地检查支持离线运行 |
 
 <details>
 <summary><strong>HTTP 400 / 403 / 429 / 500 与许可提示 #3501</strong></summary>
 
-本地检查只反映客户端文件状态。服务端单独决定账号的访问权限、订阅和配额。请结合响应正文判断原因。
+本地检查仅反映客户端文件状态，账号权限、订阅与配额均由服务端独立判定：
 
-- `400` 先读具体报错，检查请求内容和服务适用条件。
-- `403`、`SUBSCRIPTION_REQUIRED` 或 `#3501` 请核对登录账号的许可证与组织授权。
-- `429` 或 `RESOURCE_EXHAUSTED` 请查看请求频率、可用配额和建议重试时间。无需为此删除聊天记录。
-- `500` 请稍后重试。若持续出现，记录发生时间和脱敏后的错误摘要。
+- `400`：先阅读具体报错，核对请求内容与服务适用条件。
+- `403`、`SUBSCRIPTION_REQUIRED` 或 `#3501`：核对登录账号的许可证与组织授权。
+- `429` 或 `RESOURCE_EXHAUSTED`：检查请求频率、配额与重试时间，无需删除聊天记录。
+- `500`：稍后重试；持续出现时记录时间与脱敏错误摘要。
 
 </details>
 
+---
+
 <a name="dev"></a>
 
-## 🧪 测试、构建与贡献
+## 测试、构建与贡献
 
-**发布新版本** · 将 `vX.Y.Z` 格式的稳定版标签推送到 GitHub 时，[Release 工作流](https://github.com/MonsterNLite/open-antigravity-patcher/actions/workflows/release.yml) 会在四个构建环境中测试和打包，用标签设置程序版本，并在核对附件后发布。要补发已有版本，在 `main` 上选择 **Run workflow** 并输入原标签。工作流会保留已发布的安装包和便携版，只补齐缺少的文件并更新校验清单。
-
-在仓库根目录运行离线测试。测试使用内存和临时文件中的合成数据，不下载或修改实际安装。
+**自动发布**：推送 `vX.Y.Z` 稳定版标签后，[Release 工作流](https://github.com/MonsterNLite/open-antigravity-patcher/actions/workflows/release.yml) 会在四个构建环境中测试、打包、写入版本并核对附件后自动发布。补发已有版本可在 `main` 上点击 **Run workflow** 并输入原标签，工作流会保留既有包并仅补齐缺失文件与更新校验清单。
 
 ```bash
 python -m unittest discover -s tests -v
@@ -267,15 +382,15 @@ python -m unittest discover -s tests -v
 
 | 代码入口 | 职责 |
 | --- | --- |
-| [main.py](source/main.py) · [cli.py](source/patcher/cli.py) | 启动流程、只读入口与菜单 |
-| [i18n.py](source/patcher/i18n.py) · [locales](source/patcher/locales) | 系统语言与四份界面译文 |
+| [main.py](source/main.py) · [cli.py](source/patcher/cli.py) | 启动流程、只读入口与交互菜单 |
+| [i18n.py](source/patcher/i18n.py) · [locales](source/patcher/locales) | 系统语言检测与四份界面译文 |
 | [manager](source/patcher/manager) · [ide](source/patcher/ide) · [agy](source/patcher/agy) · [vscode](source/patcher/vscode) | 各组件的文件定位、状态判断与还原 |
-| [test_manager](tests/test_manager.py) · [test_gates](tests/test_gates.py) · [test_i18n](tests/test_i18n.py) | 桌面版保护、构建识别与翻译检查 |
+| [test_manager.py](tests/test_manager.py) · [test_gates.py](tests/test_gates.py) · [test_i18n.py](tests/test_i18n.py) | 桌面版保护、特征码与翻译回归测试 |
 
 <details>
-<summary>本地构建和翻译维护</summary>
+<summary>本地打包与翻译维护</summary>
 
-使用虚拟环境中的 Python 安装构建依赖，然后在 `source` 目录执行 [对应平台的命令](source/build.txt)。Windows 示例使用 PyInstaller。
+在虚拟环境中安装依赖，并在 `source` 目录执行[对应平台的命令](source/build.txt)：
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r source\requirements.txt
@@ -283,22 +398,30 @@ cd source
 ..\.venv\Scripts\python.exe -m PyInstaller --onefile --icon=icon.ico --name=Open_AG_Patcher_Windows --noupx --version-file=version.txt main.py
 ```
 
-翻译新提示时，请在四份词典中使用相同的键，保留 `{0}` 等占位符，并运行离线测试。[CLI 联网测试](test-agy/AGENTS.md) 会下载上游构建，独立于离线测试。
+新增译文时请在四份词典保持键名一致并保留 `{0}` 等占位符。[CLI 联网测试](test-agy/AGENTS.md) 会下载上游构建，独立于离线测试。
 
 </details>
 
-**[反馈问题](https://github.com/MonsterNLite/open-antigravity-patcher/issues/new)** 时请注明操作系统、架构、工具版本、界面语言、目标组件和复现步骤。桌面版问题可附上脱敏的 `--check` 输出与退出码。请勿上传账号凭据、个人路径或备份文件。
-
-<a name="credits"></a>
-
-## 📜 来源与许可
-
-本仓库由 [MonsterNLite](https://github.com/MonsterNLite/open-antigravity-patcher) 维护，以 [GNU GPL v3](LICENSE) 发布。原项目为 `AvenCores/open-antigravity-patcher`。本版沿用中文版本的工作，加入构建识别、备份保护和四种界面语言。
-
-- 原作与文档参考 · [AvenCores 俄文镜像](https://github.com/trustybird/AvenCores-open-antigravity-patcher)
-- 中文汉化与文档参考 · [iosmers/open-antigravity-patcher-zh](https://github.com/iosmers/open-antigravity-patcher-zh)
-- 部分实现参考 · [QNIX-Dev/eligibility-antigravity-patcher](https://github.com/QNIX-Dev/eligibility-antigravity-patcher)（MIT）
+**[提交 Issue](https://github.com/MonsterNLite/open-antigravity-patcher/issues/new)** 时请附上系统/架构、工具版本、界面语言、目标组件与复现步骤（桌面版可附脱敏后的 `--check` 输出与退出码），请勿上传账号凭据、个人路径或备份文件。
 
 ---
 
-<p align="center"><a href="#top">↑ 回到顶部</a> &nbsp; / &nbsp; <strong>简体中文</strong> &nbsp;·&nbsp; <a href="docs/README.zh-TW.md">繁體中文</a> &nbsp;·&nbsp; <a href="docs/README.en.md">English</a> &nbsp;·&nbsp; <a href="docs/README.ru.md">Русский</a></p>
+<a name="credits"></a>
+
+## 来源与许可
+
+本仓库由 [MonsterNLite](https://github.com/MonsterNLite/open-antigravity-patcher) 维护，遵循 [GNU GPL v3](LICENSE) 开源许可。原项目为 `AvenCores/open-antigravity-patcher`，本版在中文版本基础上新增构建识别、备份保护与四语界面。
+
+- 原作与文档参考：[AvenCores 俄文镜像](https://github.com/trustybird/AvenCores-open-antigravity-patcher)
+- 中文汉化与文档参考：[iosmers/open-antigravity-patcher-zh](https://github.com/iosmers/open-antigravity-patcher-zh)
+- 部分实现参考：[QNIX-Dev/eligibility-antigravity-patcher](https://github.com/QNIX-Dev/eligibility-antigravity-patcher)（MIT）
+
+---
+
+<p align="center">
+  <a href="#top">回到顶部</a> &nbsp;/&nbsp;
+  <strong>简体中文</strong> &nbsp;&middot;&nbsp;
+  <a href="docs/README.zh-TW.md">繁體中文</a> &nbsp;&middot;&nbsp;
+  <a href="docs/README.en.md">English</a> &nbsp;&middot;&nbsp;
+  <a href="docs/README.ru.md">Русский</a>
+</p>
